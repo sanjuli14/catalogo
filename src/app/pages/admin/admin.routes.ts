@@ -19,6 +19,10 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./categories/categories').then((m) => m.Categories),
   },
   {
+    path: 'fidelidad',
+    loadComponent: () => import('./loyalty/loyalty').then((m) => m.Loyalty),
+  },
+  {
     path: 'estadisticas',
     loadComponent: () => import('./stats/stats').then((m) => m.Stats),
   },

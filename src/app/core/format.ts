@@ -36,6 +36,13 @@ const KNOWN_ERRORS = new Set([
   'captcha_failed',
   'image_decode',
   'signup_disabled',
+  // Tarjeta de fidelidad (migración 20261223000000).
+  'LY001',
+  'LY002',
+  'LY003',
+  'LY004',
+  'LY005',
+  'LY006',
 ]);
 
 /** Convierte un error de Supabase en un mensaje para el usuario. */
@@ -43,4 +50,9 @@ export function errorMessage(error: unknown): string {
   const { code, message } = (error ?? {}) as { code?: string; message?: string };
   if (code && KNOWN_ERRORS.has(code)) return translate(`errors.${code}`);
   return message ? translate('errors.withMessage', { message }) : translate('errors.generic');
+}
+
+/** Minúsculas y sin acentos, para buscar "cafe" y encontrar "Café". */
+export function normalize(text: string): string {
+  return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }

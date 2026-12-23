@@ -85,7 +85,7 @@ import {
     >
       <div class="sheet__body" *transloco="let t">
         <header class="sheet__head">
-          <span class="sheet__icon"><app-icon name="bag" [size]="22" /></span>
+          <h2 id="cart-sheet-title" class="sheet__title">{{ t('cart.title') }}</h2>
           <button
             type="button"
             class="sheet__close"
@@ -95,8 +95,6 @@ import {
             <app-icon name="close" [size]="18" />
           </button>
         </header>
-
-        <h2 id="cart-sheet-title" class="sheet__title">{{ t('cart.title') }}</h2>
 
         @if (!lines().length) {
           <p class="sheet__text">{{ t('cart.empty') }}</p>
@@ -220,15 +218,15 @@ import {
       gap: 12px;
       align-items: center;
       width: min(420px, 100% - 24px);
-      min-height: 58px;
-      padding: 8px 18px 8px 8px;
+      min-height: 52px;
+      padding: 6px 16px 6px 6px;
       border: none;
-      border-radius: 20px;
+      border-radius: var(--radius);
       background: var(--brand);
       color: var(--on-brand);
-      box-shadow: 0 18px 40px -16px rgb(13 11 20 / 0.55);
-      font-size: 16px;
-      font-weight: 700;
+      box-shadow: 0 10px 28px -10px rgb(13 11 20 / 0.45);
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
       transform: translateX(-50%);
       animation: cart-in 0.35s var(--ease);
@@ -236,16 +234,16 @@ import {
 
     /* En el catálogo del celular, encima de la barra de accesos rápidos. */
     .cart-bar--raised {
-      bottom: calc(84px + env(safe-area-inset-bottom));
+      bottom: calc(70px + env(safe-area-inset-bottom));
     }
 
     .cart-bar__count {
       display: grid;
       place-items: center;
-      min-width: 42px;
-      height: 42px;
+      min-width: 40px;
+      height: 40px;
       padding: 0 8px;
-      border-radius: 14px;
+      border-radius: var(--radius-sm);
       background: rgb(255 255 255 / 0.2);
       font-variant-numeric: tabular-nums;
     }
@@ -293,15 +291,13 @@ import {
     }
 
     .cart-bar__total {
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-weight: 650;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
     .lines {
       display: grid;
-      gap: 10px;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -311,16 +307,18 @@ import {
       display: flex;
       gap: 12px;
       align-items: flex-start;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      padding: 12px 0;
+    }
+
+    .line + .line {
+      border-top: 1px solid var(--border);
     }
 
     .line__photo {
       flex: none;
       width: 64px;
       height: 64px;
-      border-radius: 14px;
+      border-radius: var(--radius-sm);
       background: var(--panel);
       object-fit: cover;
     }
@@ -329,8 +327,8 @@ import {
       display: grid;
       place-items: center;
       color: var(--muted);
-      font-size: 26px;
-      font-weight: 800;
+      font-size: 22px;
+      font-weight: 500;
     }
 
     .line__info {
@@ -350,8 +348,8 @@ import {
       display: -webkit-box;
       overflow: hidden;
       font-size: 15px;
-      font-weight: 700;
-      line-height: 1.25;
+      font-weight: 550;
+      line-height: 1.35;
       overflow-wrap: anywhere;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
@@ -382,7 +380,7 @@ import {
       height: 36px;
       padding: 0;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       background: #ffffff;
       color: var(--ink);
       cursor: pointer;
@@ -399,8 +397,8 @@ import {
 
     .stepper output {
       min-width: 32px;
-      font-size: 17px;
-      font-weight: 800;
+      font-size: 15px;
+      font-weight: 600;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
@@ -411,21 +409,19 @@ import {
       gap: 2px 12px;
       align-items: baseline;
       justify-content: space-between;
-      padding: 4px 2px 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
     .summary__label {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 15px;
+      font-weight: 550;
     }
 
     .summary__value {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
@@ -442,7 +438,7 @@ import {
       gap: 10px;
       align-items: center;
       padding: 12px;
-      border-radius: 16px;
+      border-radius: var(--radius-sm);
       background: var(--panel);
       color: var(--ink-2);
       font-size: 14px;
@@ -465,11 +461,11 @@ import {
       flex: none;
       padding: 8px 12px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       background: #ffffff;
       color: var(--ink);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 

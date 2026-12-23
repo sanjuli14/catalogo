@@ -6,7 +6,7 @@ import { CatalogApi } from '../../core/catalog-api';
 import { Customer } from '../../core/customer';
 import { formatPrice } from '../../core/format';
 import { Business, Category, Item, Variant } from '../../core/models';
-import { whatsappChatUrl } from '../../core/whatsapp';
+import { plain, whatsappChatUrl } from '../../core/whatsapp';
 
 export interface PublicCatalogData {
   business: Business;
@@ -332,12 +332,4 @@ function customerLines(customer: Customer | null): string[] {
     lines.push(`• ${w('reference', { reference: plain(customer.reference) })}`);
   }
   return lines;
-}
-
-/**
- * WhatsApp no deja escapar * _ ~ `: en textos escritos por personas (nombres, direcciones)
- * se cambian por caracteres parecidos para que no abran negritas o cursivas sin querer.
- */
-function plain(text: string): string {
-  return text.replace(/[*_~`]/g, (c) => ({ '*': '∗', _: '‗', '~': '∼', '`': 'ˋ' })[c]!);
 }

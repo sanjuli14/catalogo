@@ -7,3 +7,11 @@ export function whatsappChatUrl(phone: string, message: string): string {
 export function whatsappShareUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
+
+/**
+ * WhatsApp no deja escapar * _ ~ `: en textos escritos por personas (nombres, direcciones)
+ * se cambian por caracteres parecidos para que no abran negritas o cursivas sin querer.
+ */
+export function plain(text: string): string {
+  return text.replace(/[*_~`]/g, (c) => ({ '*': '∗', _: '‗', '~': '∼', '`': 'ˋ' })[c]!);
+}

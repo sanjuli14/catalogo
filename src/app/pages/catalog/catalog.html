@@ -4,13 +4,10 @@
     <div class="skeleton" aria-busy="true" [attr.aria-label]="t('catalog.loading')">
       <div class="skeleton__bar"></div>
       <div class="shell shell--wide skeleton__body">
-        <div class="board">
-          <div class="board__about skeleton__tile shimmer"></div>
-          <div class="board__order skeleton__tile shimmer"></div>
-        </div>
+        <div class="skeleton__intro shimmer"></div>
         <div class="products">
           @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-            <div class="skeleton__card skeleton__tile shimmer"></div>
+            <div class="skeleton__card shimmer"></div>
           }
         </div>
       </div>
@@ -50,96 +47,70 @@
       </button>
     </app-catalog-app-bar>
 
-    <!-- Tablero de cabecera: quiénes son, pedir por WhatsApp y datos del negocio. -->
-    <header class="shell shell--wide board">
+    <!-- Presentación breve: quiénes son, dónde, cuándo y cómo pedir. Los productos van enseguida. -->
+    <header class="shell shell--wide intro">
       <h1 class="visually-hidden">{{ b.name }}</h1>
-      @if (b.description) {
-        <section class="tile board__about">
-          <p class="label">{{ t('catalog.about') }}</p>
-          <p class="board__desc">{{ b.description }}</p>
-        </section>
-      }
+      <div class="intro__text">
+        @if (b.description) {
+          <p class="intro__desc">{{ b.description }}</p>
+        }
+        @if (b.address || b.schedule) {
+          <ul class="facts">
+            @if (b.address) {
+              <li>
+                <app-icon name="pin" [size]="16" />
+                <span class="visually-hidden">{{ t('settings.address') }}: </span>{{ b.address }}
+              </li>
+            }
+            @if (b.schedule) {
+              <li>
+                <app-icon name="clock" [size]="16" />
+                <span class="visually-hidden">{{ t('settings.schedule') }}: </span
+                >{{ b.schedule.split('\n')[0] }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
 
-      @if (contactUrl(); as url) {
+      <div class="intro__actions">
+        @if (contactUrl(); as url) {
+          <a
+            class="btn btn--brand intro__order"
+            [href]="url"
+            target="_blank"
+            rel="noopener"
+            (click)="whatsappClick($event)"
+          >
+            <app-icon name="whatsapp" [size]="18" /> {{ t('catalog.orderWhatsapp') }}
+          </a>
+        }
         <a
-          class="tile board__order"
-          [href]="url"
+          class="icon-btn"
+          [href]="shareOnWhatsappUrl()"
           target="_blank"
           rel="noopener"
-          (click)="whatsappClick($event)"
+          [attr.aria-label]="t('catalog.sendFriendLabel')"
+          [title]="t('catalog.sendFriend')"
         >
-          <span class="board__order-top">
-            <span class="label">{{ t('catalog.likedSomething') }}</span>
-            <app-icon name="arrowUpRight" [size]="22" />
-          </span>
-          <span class="board__order-title">
-            <app-icon name="whatsapp" [size]="26" />
-            {{ t('catalog.orderWhatsapp') }}
-          </span>
+          <app-icon name="send" [size]="18" />
         </a>
-      }
-
-      <div class="board__facts">
-        @if (b.address) {
-          <div class="tile fact">
-            <span class="label">{{ t('settings.address') }}</span>
-            <p class="fact__value">{{ b.address }}</p>
-            <app-icon class="fact__icon" name="pin" [size]="18" />
-          </div>
-        }
-        @if (b.schedule) {
-          <div class="tile fact">
-            <span class="label">{{ t('settings.schedule') }}</span>
-            <p class="fact__value">{{ b.schedule.split('\n')[0] }}</p>
-            <app-icon class="fact__icon" name="clock" [size]="18" />
-          </div>
-        }
-        <div class="tile fact">
-          <span class="label">{{ t(itemsLabel()) }}</span>
-          <p class="fact__value fact__value--big figure">{{ itemCount() }}</p>
-          <app-icon class="fact__icon" name="bag" [size]="18" />
-        </div>
-        <div class="tile fact">
-          <span class="label">{{ t('catalog.share') }}</span>
-          <div class="fact__actions">
-            <a
-              class="icon-btn"
-              [href]="shareOnWhatsappUrl()"
-              target="_blank"
-              rel="noopener"
-              [attr.aria-label]="t('catalog.sendFriendLabel')"
-              [title]="t('catalog.sendFriend')"
-            >
-              <app-icon name="send" [size]="18" />
-            </a>
-            <button
-              type="button"
-              class="icon-btn"
-              [disabled]="generatingPdf() || !groups().length"
-              (click)="downloadPdf()"
-              [attr.aria-label]="
-                t(generatingPdf() ? 'catalog.generatingPdf' : 'catalog.downloadPdfLabel')
-              "
-              [title]="t('catalog.downloadPdf')"
-            >
-              <app-icon name="download" [size]="18" />
-            </button>
-            <button
-              type="button"
-              class="icon-btn"
-              (click)="share()"
-              [attr.aria-label]="t('catalog.shareLabel')"
-              [title]="t('catalog.share')"
-            >
-              <app-icon [name]="copied() ? 'check' : 'share'" [size]="18" />
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          [disabled]="generatingPdf() || !groups().length"
+          (click)="downloadPdf()"
+          [attr.aria-label]="
+            t(generatingPdf() ? 'catalog.generatingPdf' : 'catalog.downloadPdfLabel')
+          "
+          [title]="t('catalog.downloadPdf')"
+        >
+          <app-icon name="download" [size]="18" />
+        </button>
       </div>
 
       @if (b.whatsapp) {
-        <div class="tile delivery board__delivery">
-          <app-icon name="pin" [size]="18" />
+        <div class="delivery intro__delivery">
           @if (customer.data(); as c) {
             <span class="delivery__text"
               >{{ t('catalog.yourDetails') }} <strong>{{ c.name }}</strong> · {{ c.address }}</span
@@ -151,6 +122,7 @@
           }
         </div>
       }
+      <app-loyalty-banner class="intro__loyalty" [business]="b" />
     </header>
 
     <main class="shell shell--wide catalog">
@@ -194,6 +166,7 @@
                 type="button"
                 class="chip"
                 [class.is-active]="selectedGroup() === null"
+                [attr.aria-pressed]="selectedGroup() === null"
                 (click)="selectedGroup.set(null)"
               >
                 {{ t('home.preview.all') }}
@@ -203,6 +176,7 @@
                   type="button"
                   class="chip"
                   [class.is-active]="selectedGroup() === group.id"
+                  [attr.aria-pressed]="selectedGroup() === group.id"
                   (click)="selectedGroup.set(group.id)"
                 >
                   {{ group.name }}
@@ -220,19 +194,12 @@
           </div>
         }
 
-        @for (group of visibleGroups(); track group.id; let g = $index) {
+        @for (group of visibleGroups(); track group.id) {
           <section class="group">
             @if (group.name) {
-              <header class="group__head">
-                <h2 class="display fit group__title" [style.--chars]="group.name.length">
-                  <span class="group__index" aria-hidden="true">{{
-                    g < 9 ? '0' + (g + 1) : g + 1
-                  }}</span>
-                  {{ group.name }}
-                </h2>
-                <span class="label">
-                  {{ countLabel(group.items) }}
-                </span>
+              <header class="section-title">
+                <h2>{{ group.name }}</h2>
+                <span class="label">{{ countLabel(group.items) }}</span>
               </header>
             }
             <div class="products">
@@ -247,78 +214,92 @@
 
     <footer class="footer" #contactSection>
       <div class="shell shell--wide">
-        <header class="group__head">
-          <h2 class="display group__title">{{ t('catalog.contact') }}</h2>
-          <span class="label">{{ b.name }}</span>
+        <header class="section-title">
+          <h2>{{ t('catalog.contact') }}</h2>
         </header>
-        <div class="contact-board">
+        <div class="contacts">
           @if (b.whatsapp) {
             <a
-              class="tile contact contact--wa"
+              class="contact"
               [href]="contactUrl()"
               target="_blank"
               rel="noopener"
               (click)="whatsappClick($event)"
             >
-              <span class="label">WhatsApp</span>
-              <span class="contact__value contact__value--big figure">+{{ b.whatsapp }}</span>
-              <app-icon class="contact__icon" name="whatsapp" [size]="22" />
+              <app-icon class="contact__icon" name="whatsapp" [size]="18" />
+              <span class="contact__text">
+                <span class="label">WhatsApp</span>
+                <span class="contact__value">+{{ b.whatsapp }}</span>
+              </span>
             </a>
           }
           @if (b.phone) {
-            <a class="tile contact" [href]="'tel:' + b.phone">
-              <span class="label">{{ t('settings.phone') }}</span>
-              <span class="contact__value">{{ b.phone }}</span>
+            <a class="contact" [href]="'tel:' + b.phone">
               <app-icon class="contact__icon" name="phone" [size]="18" />
+              <span class="contact__text">
+                <span class="label">{{ t('settings.phone') }}</span>
+                <span class="contact__value">{{ b.phone }}</span>
+              </span>
             </a>
           }
           @if (b.email) {
-            <a class="tile contact" [href]="'mailto:' + b.email">
-              <span class="label">{{ t('common.email') }}</span>
-              <span class="contact__value">{{ b.email }}</span>
+            <a class="contact" [href]="'mailto:' + b.email">
               <app-icon class="contact__icon" name="mail" [size]="18" />
+              <span class="contact__text">
+                <span class="label">{{ t('common.email') }}</span>
+                <span class="contact__value">{{ b.email }}</span>
+              </span>
             </a>
           }
           @if (b.address) {
-            <div class="tile contact">
-              <span class="label">{{ t('settings.address') }}</span>
-              <span class="contact__value">{{ b.address }}</span>
+            <div class="contact">
               <app-icon class="contact__icon" name="pin" [size]="18" />
+              <span class="contact__text">
+                <span class="label">{{ t('settings.address') }}</span>
+                <span class="contact__value">{{ b.address }}</span>
+              </span>
             </div>
           }
           @if (b.schedule) {
-            <div class="tile contact contact--wide">
-              <span class="label">{{ t('settings.schedule') }}</span>
-              <span class="contact__value contact__multiline">{{ b.schedule }}</span>
+            <div class="contact">
               <app-icon class="contact__icon" name="clock" [size]="18" />
+              <span class="contact__text">
+                <span class="label">{{ t('settings.schedule') }}</span>
+                <span class="contact__value contact__multiline">{{ b.schedule }}</span>
+              </span>
             </div>
           }
           @if (socials().length) {
-            <div class="tile contact">
-              <span class="label">{{ t('catalog.socials') }}</span>
-              <div class="socials">
-                @for (social of socials(); track social.icon) {
-                  <a
-                    class="icon-btn"
-                    [href]="social.url"
-                    target="_blank"
-                    rel="noopener"
-                    [attr.aria-label]="social.label ?? t('settings.website')"
-                    [title]="social.label ?? t('settings.website')"
-                  >
-                    <app-icon [name]="social.icon" [size]="18" />
-                  </a>
-                }
+            <div class="contact">
+              <app-icon class="contact__icon" name="globe" [size]="18" />
+              <div class="contact__text">
+                <span class="label">{{ t('catalog.socials') }}</span>
+                <div class="socials">
+                  @for (social of socials(); track social.icon) {
+                    <a
+                      class="icon-btn"
+                      [href]="social.url"
+                      target="_blank"
+                      rel="noopener"
+                      [attr.aria-label]="social.label ?? t('settings.website')"
+                      [title]="social.label ?? t('settings.website')"
+                    >
+                      <app-icon [name]="social.icon" [size]="18" />
+                    </a>
+                  }
+                </div>
               </div>
             </div>
           }
         </div>
 
-        <a class="made-with" routerLink="/registro">
-          <img src="icono/icono.png" alt="" width="18" height="18" />
-          {{ t('catalog.madeWith') }}
-        </a>
-        <app-lang-switch />
+        <div class="footer__end">
+          <a class="made-with" routerLink="/registro">
+            <img src="icono/icono.png" alt="" width="18" height="18" />
+            {{ t('catalog.madeWith') }}
+          </a>
+          <app-lang-switch />
+        </div>
       </div>
     </footer>
 

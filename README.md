@@ -44,6 +44,12 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+To check the loyalty card rules and permissions against the migrations (in-memory Postgres, it does not connect to Supabase):
+
+```bash
+npm run test:db
+```
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:

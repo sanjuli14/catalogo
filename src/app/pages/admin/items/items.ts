@@ -3,39 +3,75 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, translate } from '@jsverse/transloco';
 
 import { CatalogApi } from '../../../core/catalog-api';
-import { errorMessage, formatPrice } from '../../../core/format';
+import { errorMessage, formatPrice, normalize } from '../../../core/format';
 import { Category, Item } from '../../../core/models';
 import { Icon } from '../../../shared/icon';
 import { CurrentBusiness } from '../current-business';
+
+/** Cada filtro lleva su título en items.filters.{filtro}. */
+const FILTERS = ['all', 'visible', 'soldOut', 'hidden'] as const;
+type Filter = (typeof FILTERS)[number];
+
+function matches(item: Item, filter: Filter): boolean {
+  switch (filter) {
+    case 'all':
+      return true;
+    case 'visible':
+      return item.is_visible;
+    case 'soldOut':
+      return !item.is_available;
+    case 'hidden':
+      return !item.is_visible;
+  }
+}
 
 @Component({
   selector: 'app-items',
   imports: [RouterLink, Icon, TranslocoDirective],
   styles: `
-    .list-title {
-      margin: 28px 0 4px;
+    .price {
+      min-width: 84px;
+      font-size: 14px;
+      font-weight: 550;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Ancho fijo: al pasar de "Marcar agotado" a "Marcar disponible" los íconos no se corren. */
-    .list__actions .button {
-      min-width: 158px;
+    /* Ancho fijo: al pasar de "Disponible" a "Agotado" las columnas no se corren. */
+    .switch__text {
+      min-width: 72px;
+      text-align: left;
     }
 
-    /* Celular: los íconos en una fila pareja y "Marcar agotado" debajo, a todo el ancho. */
-    @media (max-width: 639px) {
-      .list__actions {
+    /* Celular: el precio junto al nombre; los controles debajo, a todo el ancho. */
+    @media (max-width: 767px) {
+      .list__row {
+        flex-wrap: nowrap;
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        width: 100%;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+
+      .price {
+        align-self: start;
+        min-width: 0;
+        max-width: 96px;
+        padding-top: 1px;
+      }
+
+      .list__actions {
+        grid-column: 1 / -1;
+        flex-wrap: nowrap;
+        gap: 0;
       }
 
       .list__actions .icon-button {
-        width: 100%;
+        flex: 0 1 40px;
+        min-width: 0;
+        height: 40px;
       }
 
-      .list__actions .button {
-        grid-column: 1 / -1;
-        order: 1;
+      .list__actions .switch {
+        margin-right: auto;
       }
     }
   `,
@@ -46,45 +82,38 @@ import { CurrentBusiness } from '../current-business';
           <h2>{{ t('items.title') }}</h2>
           <p class="muted">{{ t('items.lead') }}</p>
         </div>
-      </section>
-
-      <!-- Resumen en tablero: cifras del catálogo y accesos a lo más usado. -->
-      <section class="stats" [attr.aria-label]="t('items.summary')">
-        <div class="stat stat--wide">
-          <span class="kicker">{{ t('items.total') }}</span>
-          <span class="stat__value">{{ loading() ? '–' : items().length }}</span>
-          <app-icon class="stat__icon" name="bag" [size]="20" />
-        </div>
-        <div class="stat">
-          <span class="kicker">{{ t('items.visible') }}</span>
-          <span class="stat__value">{{ loading() ? '–' : visibleCount() }}</span>
-          <app-icon class="stat__icon" name="eye" [size]="20" />
-        </div>
-        <div class="stat">
-          <span class="kicker">{{ t('items.soldOut') }}</span>
-          <span class="stat__value">{{ loading() ? '–' : soldOutCount() }}</span>
-          <app-icon class="stat__icon" name="tag" [size]="20" />
-        </div>
-        <a class="stat stat--wide stat--accent" routerLink="nuevo">
-          <span class="kicker">{{ t('items.add') }}</span>
-          <span class="stat__title">{{ t('items.new') }}</span>
-          <app-icon class="stat__icon" name="plus" [size]="22" />
+        <a class="button" routerLink="nuevo">
+          <app-icon name="plus" [size]="18" /> {{ t('items.addNew') }}
         </a>
-        <div class="stat">
-          <span class="kicker">{{ t('admin.tabs.categories') }}</span>
-          <span class="stat__value">{{ loading() ? '–' : categories().length }}</span>
-          <app-icon class="stat__icon" name="layers" [size]="20" />
-        </div>
-        @if (current.business(); as business) {
-          <a class="stat stat--ink" [href]="'/' + business.slug" target="_blank" rel="noopener">
-            <span class="kicker">{{ t('items.yourCatalog') }}</span>
-            <span class="stat__title">{{ t('admin.viewCatalog') }}</span>
-            <app-icon class="stat__icon" name="arrowUpRight" [size]="20" />
-          </a>
-        }
       </section>
 
-      <h3 class="kicker list-title">{{ t('items.listTitle') }}</h3>
+      @if (items().length) {
+        <div class="toolbar">
+          <div class="segmented" role="group" [attr.aria-label]="t('items.filterLabel')">
+            @for (option of filters; track option) {
+              <button
+                type="button"
+                [attr.aria-pressed]="filter() === option"
+                (click)="filter.set(option)"
+              >
+                {{ t('items.filters.' + option) }}
+                <span class="segmented__count">{{ counts()[option] }}</span>
+              </button>
+            }
+          </div>
+          <div class="toolbar__search">
+            <app-icon name="search" [size]="16" />
+            <input
+              class="input"
+              type="search"
+              [placeholder]="t('items.search')"
+              [attr.aria-label]="t('items.search')"
+              [value]="search()"
+              (input)="search.set($any($event.target).value)"
+            />
+          </div>
+        </div>
+      }
 
       @if (error(); as error) {
         <p class="alert">{{ error }}</p>
@@ -97,9 +126,11 @@ import { CurrentBusiness } from '../current-business';
           {{ t('items.empty') }} <a routerLink="nuevo">{{ t('items.addFirst') }}</a
           >.
         </p>
+      } @else if (!visible().length) {
+        <p class="empty">{{ t('items.noMatches') }}</p>
       } @else {
         <ul class="list">
-          @for (item of items(); track item.id; let i = $index, last = $last) {
+          @for (item of visible(); track item.id; let i = $index, last = $last) {
             <li class="list__row" [class.is-muted]="!item.is_visible">
               @if (item.photos.length) {
                 <img class="thumb" [src]="api.imageUrl(item.photos[0])" alt="" />
@@ -112,11 +143,13 @@ import { CurrentBusiness } from '../current-business';
               <div class="list__grow">
                 <a class="list__title" [routerLink]="item.id">{{ item.name }}</a>
                 <div class="list__meta">
-                  <span class="badge">{{ t('kind.' + item.kind) }}</span>
-                  @if (item.category_id) {
-                    <span>{{ categoryNames().get(item.category_id) }}</span>
+                  <span>{{
+                    (item.category_id && categoryNames().get(item.category_id)) ||
+                      t('itemForm.noCategory')
+                  }}</span>
+                  @if (item.kind === 'service') {
+                    <span class="badge">{{ t('kind.service') }}</span>
                   }
-                  <span>{{ price(item) }}</span>
                   @if (item.compare_at_price !== null) {
                     <span class="badge">{{ t('items.onSale') }}</span>
                   }
@@ -128,20 +161,32 @@ import { CurrentBusiness } from '../current-business';
                   @if (item.is_pinned) {
                     <span class="badge">{{ t('items.pinned') }}</span>
                   }
-                  @if (!item.is_available) {
-                    <span class="badge badge--warn">{{ t('items.unavailable') }}</span>
-                  }
                   @if (!item.is_visible) {
-                    <span class="badge badge--muted">{{ t('items.hidden') }}</span>
+                    <span class="badge badge--warn">{{ t('items.hidden') }}</span>
                   }
                 </div>
               </div>
 
+              <span class="price">{{ price(item) }}</span>
+
               <div class="list__actions">
                 <button
                   type="button"
+                  role="switch"
+                  class="switch"
+                  [disabled]="busy()"
+                  [attr.aria-checked]="item.is_available"
+                  [attr.aria-label]="t('itemForm.available') + ': ' + item.name"
+                  (click)="toggle(item, 'is_available')"
+                >
+                  <span class="switch__text">{{
+                    t(item.is_available ? 'itemForm.available' : 'card.soldOut')
+                  }}</span>
+                </button>
+                <button
+                  type="button"
                   class="icon-button"
-                  [disabled]="i === 0 || busy()"
+                  [disabled]="i === 0 || filtering() || busy()"
                   (click)="move(i, -1)"
                   [attr.aria-label]="t('common.moveUp')"
                   [title]="t('common.moveUp')"
@@ -151,7 +196,7 @@ import { CurrentBusiness } from '../current-business';
                 <button
                   type="button"
                   class="icon-button"
-                  [disabled]="last || busy()"
+                  [disabled]="last || filtering() || busy()"
                   (click)="move(i, 1)"
                   [attr.aria-label]="t('common.moveDown')"
                   [title]="t('common.moveDown')"
@@ -167,14 +212,6 @@ import { CurrentBusiness } from '../current-business';
                   [title]="t(item.is_visible ? 'items.hide' : 'items.show')"
                 >
                   <app-icon [name]="item.is_visible ? 'eye' : 'eyeOff'" [size]="18" />
-                </button>
-                <button
-                  type="button"
-                  class="button button--ghost button--sm"
-                  [disabled]="busy()"
-                  (click)="toggle(item, 'is_available')"
-                >
-                  {{ t(item.is_available ? 'items.markSoldOut' : 'items.markAvailable') }}
                 </button>
                 <a
                   class="icon-button"
@@ -212,11 +249,25 @@ export class Items {
   protected readonly categoryNames = computed(
     () => new Map(this.categories().map((c) => [c.id, c.name])),
   );
-  /** Cifras del tablero de resumen (solo lectura). */
-  protected readonly visibleCount = computed(() => this.items().filter((i) => i.is_visible).length);
-  protected readonly soldOutCount = computed(
-    () => this.items().filter((i) => !i.is_available).length,
+  protected readonly filters = FILTERS;
+  protected readonly filter = signal<Filter>('all');
+  protected readonly search = signal('');
+  /** Con filtros no se puede reordenar: las posiciones son las de la lista completa. */
+  protected readonly filtering = computed(
+    () => this.filter() !== 'all' || this.search().trim() !== '',
   );
+  protected readonly counts = computed(() => {
+    const items = this.items();
+    return Object.fromEntries(
+      FILTERS.map((f) => [f, items.filter((i) => matches(i, f)).length]),
+    ) as Record<Filter, number>;
+  });
+  protected readonly visible = computed(() => {
+    const query = normalize(this.search().trim());
+    return this.items().filter(
+      (i) => matches(i, this.filter()) && (!query || normalize(i.name).includes(query)),
+    );
+  });
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

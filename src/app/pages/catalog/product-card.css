@@ -1,6 +1,6 @@
 /*
- * Tarjeta de producto: foto cuadrada arriba, nombre y precio debajo. Todas iguales en la
- * cuadrícula; la letra se ajusta al ancho de la tarjeta (consultas de contenedor).
+ * Tarjeta de producto: foto cuadrada arriba, nombre y precio debajo, sin marco. Todas iguales
+ * en la cuadrícula; la letra se ajusta al ancho de la tarjeta (consultas de contenedor).
  */
 :host {
   display: block;
@@ -13,12 +13,6 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 8px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-tile);
-  background: #ffffff;
-  transition: border-color 0.25s;
 }
 
 .product__open {
@@ -26,7 +20,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-radius: calc(var(--radius-tile) - 8px);
+  border-radius: var(--radius);
   color: inherit;
   text-decoration: none;
 }
@@ -36,7 +30,7 @@
   display: block;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: calc(var(--radius-tile) - 8px);
+  border-radius: var(--radius);
   background: var(--panel);
 }
 
@@ -54,9 +48,8 @@
   width: 100%;
   height: 100%;
   color: color-mix(in oklab, var(--ink) 22%, var(--panel));
-  font-size: clamp(44px, 30cqi, 160px);
-  font-weight: 800;
-  letter-spacing: -0.06em;
+  font-size: clamp(36px, 24cqi, 80px);
+  font-weight: 500;
 }
 
 .tag {
@@ -66,20 +59,17 @@
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 10px;
-  border-radius: 8px;
+  padding: 0 8px;
+  border-radius: 6px;
   background: #ffffff;
   color: var(--ink);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .tag--brand {
   background: var(--brand);
   color: var(--on-brand);
-  letter-spacing: 0.04em;
 }
 
 .tag--dark {
@@ -96,7 +86,7 @@
 .product__body {
   display: grid;
   gap: 6px;
-  padding: 12px 6px 0;
+  padding-top: 10px;
 }
 
 .product__name {
@@ -104,9 +94,9 @@
   overflow: hidden;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -118,7 +108,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 40px;
-  padding: 6px 2px 2px 6px;
+  padding-top: 4px;
 }
 
 /* La letra del precio baja con el ancho de la tarjeta para que no se corte. */
@@ -126,9 +116,9 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-size: clamp(13px, 9cqi, 18px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: clamp(14px, 8cqi, 17px);
+  font-weight: 650;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -139,14 +129,14 @@
   margin-right: 4px;
   color: var(--muted);
   font-size: 0.75em;
-  font-weight: 600;
+  font-weight: 450;
 }
 
 /* "Precio a consultar" puede ir en dos renglones antes que cortarse. */
 .product__price.is-ask {
   color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 450;
   line-height: 1.2;
   letter-spacing: 0;
   white-space: normal;
@@ -166,15 +156,14 @@
   height: 40px;
   padding: 0;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: var(--ink);
   color: #ffffff;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform 0.15s var(--ease),
     background-color 0.2s,
     color 0.2s;
 }
@@ -203,7 +192,7 @@
   background: var(--ink);
   color: #ffffff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
@@ -212,22 +201,14 @@
   color: var(--on-brand);
 }
 
-.product__order:active {
-  transform: scale(0.94);
-}
-
 :is(.product__open, .product__order):focus-visible {
-  outline: 3px solid color-mix(in oklab, var(--brand) 60%, var(--ink));
+  outline: 2px solid color-mix(in oklab, var(--brand) 60%, var(--ink));
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
-  .product:hover {
-    border-color: color-mix(in oklab, var(--ink) 30%, var(--border));
-  }
-
   .product:hover .product__media img {
-    transform: scale(1.04);
+    transform: scale(1.03);
   }
 }
 
@@ -235,7 +216,7 @@
 @container card (min-width: 260px) {
   .product__order {
     width: auto;
-    padding: 0 14px;
+    padding: 0 12px;
   }
 
   .product__order-text {

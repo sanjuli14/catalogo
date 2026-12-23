@@ -59,8 +59,7 @@ import { Icon } from '../../shared/icon';
 
     app-catalog-app-bar .appbar {
       border-bottom: 1px solid var(--border);
-      background: color-mix(in oklab, var(--canvas) 88%, transparent);
-      backdrop-filter: saturate(180%) blur(18px);
+      background: var(--canvas);
     }
 
     app-catalog-app-bar .appbar__inner {
@@ -90,10 +89,10 @@ import { Icon } from '../../shared/icon';
 
     app-catalog-app-bar .appbar__logo {
       flex: none;
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       background: #ffffff;
       object-fit: contain;
     }
@@ -104,15 +103,15 @@ import { Icon } from '../../shared/icon';
       border-color: transparent;
       background: var(--brand);
       color: var(--on-brand);
-      font-size: 19px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 600;
     }
 
     app-catalog-app-bar .appbar__name {
       overflow: hidden;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -131,7 +130,7 @@ import { Icon } from '../../shared/icon';
       width: 40px;
       height: 40px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       background: #ffffff;
       color: var(--ink);
       cursor: pointer;
@@ -145,11 +144,11 @@ import { Icon } from '../../shared/icon';
       height: 40px;
       padding: 0 14px;
       border: none;
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       background: var(--brand);
       color: var(--on-brand);
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -172,7 +171,7 @@ import { Icon } from '../../shared/icon';
       }
 
       app-catalog-app-bar .appbar__name {
-        font-size: 20px;
+        font-size: 17px;
       }
     }
 

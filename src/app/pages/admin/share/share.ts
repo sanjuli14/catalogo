@@ -32,7 +32,7 @@ import { downloadQrPoster } from './qr-poster';
 
       <div class="share-board">
         <section class="card share-qr">
-          <span class="kicker">{{ t('share.qr') }}</span>
+          <h3>{{ t('share.qr') }}</h3>
           <div class="share-qr__frame">
             @if (qrUrl(); as src) {
               <img [src]="src" [alt]="t('share.qrAlt', { url: url() })" width="280" height="280" />
@@ -58,7 +58,7 @@ import { downloadQrPoster } from './qr-poster';
         </section>
 
         <section class="card share-link">
-          <span class="kicker">{{ t('share.link') }}</span>
+          <h3>{{ t('share.link') }}</h3>
           <p class="share-link__url">{{ url() }}</p>
           <div class="share-actions">
             <button type="button" class="button" (click)="copy()">
@@ -77,14 +77,21 @@ import { downloadQrPoster } from './qr-poster';
   styles: `
     .share-board {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--gap);
     }
 
     .share-qr,
     .share-link {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       align-content: start;
       gap: 16px;
+    }
+
+    .share-board h3 {
+      margin: 0;
+      font-size: 16px;
     }
 
     .share-qr__frame {
@@ -93,8 +100,7 @@ import { downloadQrPoster } from './qr-poster';
       min-height: 280px;
       padding: 12px;
       border: 1px solid var(--color-border);
-      border-radius: 20px;
-      background: #ffffff;
+      border-radius: var(--radius-sm);
     }
 
     .share-qr__frame img {
@@ -108,16 +114,25 @@ import { downloadQrPoster } from './qr-poster';
       gap: 8px;
     }
 
+    .share-actions .button {
+      max-width: 100%;
+      white-space: normal;
+    }
+
+    /* La dirección, en un recuadro como de campo: se lee completa y se puede seleccionar. */
     .share-link__url {
       margin: 0;
-      font-size: clamp(20px, 5vw, 28px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--color-subtle);
+      font-size: 15px;
       overflow-wrap: anywhere;
+      user-select: all;
     }
 
     @media (min-width: 900px) {
       .share-board {
+        align-items: start;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
     }

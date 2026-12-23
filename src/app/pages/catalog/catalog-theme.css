@@ -1,8 +1,8 @@
 /*
- * Base del catálogo público (catálogo y detalle de producto): lienzo casi blanco,
- * tiles blancos con borde finísimo, barra del negocio arriba y cuadrícula de productos.
- * El color del negocio (--brand, --brand-2, --on-brand) llega del componente y se usa
- * solo en uno o dos tiles clave (pedir por WhatsApp) y en estados activos.
+ * Base del catálogo público (catálogo y detalle de producto): página blanca donde lo que
+ * destaca son las fotos, barra del negocio arriba y cuadrícula de productos.
+ * El color del negocio (--brand, --brand-2, --on-brand) llega del componente y se usa solo
+ * en la acción principal, las etiquetas de oferta y los estados activos.
  */
 :host {
   --brand: var(--color-primary);
@@ -12,19 +12,21 @@
   --brand-soft: color-mix(in oklab, var(--brand) 10%, white);
   --brand-strong: color-mix(in oklab, var(--brand) 58%, black);
   --brand-ink: color-mix(in oklab, var(--brand) 40%, #0d0b14);
-  --canvas: color-mix(in oklab, var(--brand) 3%, #f6f6f3);
-  --panel: color-mix(in oklab, var(--brand) 5%, #efefea);
-  --border: color-mix(in oklab, var(--brand) 6%, #e5e5df);
+  --canvas: #ffffff;
+  --panel: color-mix(in oklab, var(--brand) 3%, #f3f3f5);
+  --border: color-mix(in oklab, var(--brand) 4%, #e4e4e9);
+  /* Borde de campos y opciones: contraste 3:1 con el fondo. */
+  --control: #8d8e9b;
 
-  --ink: #111014;
-  --ink-2: #3f3d47;
-  --muted: #6b6975;
+  --ink: #18181d;
+  --ink-2: #42434d;
+  --muted: #5f606c;
   --line: var(--border);
-  --tile: #ffffff;
   --gap: 12px;
   /* Alto de la barra fija del negocio (catalog-app-bar.ts). */
-  --appbar-height: 64px;
-  --radius-tile: 26px;
+  --appbar-height: 60px;
+  --radius: 12px;
+  --radius-sm: 8px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   display: block;
@@ -41,81 +43,68 @@
   padding: 0 16px;
 }
 
-/* ---------- Tiles y tipografía ---------- */
-.tile {
-  position: relative;
-  min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-tile);
-  background: var(--tile);
-}
-
-/* Etiqueta pequeña en mayúsculas para secciones y metadatos. */
+/* ---------- Tipografía ---------- */
+/* Etiqueta pequeña de una sección o de un grupo de opciones. */
 .label {
   display: block;
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.display {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-}
-
-/*
- * Titular que achica la letra según su largo (--chars, lo pone el componente) y el ancho
- * de su contenedor, para que los nombres largos no ocupen tres o más renglones.
- * El contenedor más cercano necesita `container-type: inline-size`.
- */
-.fit {
-  font-size: clamp(
-    var(--fit-min, 26px),
-    calc(var(--fit-k, 210cqi) / var(--chars, 12)),
-    var(--fit-max, 72px)
-  );
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 
 .figure {
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+/* Título de una sección de productos o de datos, con su cantidad al lado. */
+.section-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+.section-title h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Botones ---------- */
 .btn {
   font: inherit;
   font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
   display: inline-flex;
   gap: 8px;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 20px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform 0.15s var(--ease),
-    background-color 0.2s,
-    filter 0.2s;
+    background-color 0.15s,
+    border-color 0.15s,
+    filter 0.15s;
 }
 
 .btn:active {
-  transform: scale(0.97);
+  filter: brightness(0.95);
 }
 
 .btn:disabled {
@@ -133,13 +122,13 @@
 }
 
 .btn--ghost {
-  border-color: var(--line);
+  border-color: color-mix(in oklab, var(--ink) 14%, var(--line));
   background: #ffffff;
   color: var(--ink);
 }
 
 .btn--ghost:hover:not(:disabled) {
-  border-color: color-mix(in oklab, var(--ink) 25%, var(--line));
+  background: var(--panel);
 }
 
 .btn--ink {
@@ -153,9 +142,8 @@
 
 .btn--block {
   width: 100%;
-  min-height: 58px;
-  padding: 8px 20px;
-  font-size: 16px;
+  min-height: 50px;
+  padding: 8px 16px;
   line-height: 1.2;
   text-align: center;
   white-space: normal;
@@ -168,7 +156,7 @@
   height: 44px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: #ffffff;
   color: var(--ink);
   text-decoration: none;
@@ -180,9 +168,7 @@
 }
 
 .icon-btn:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--panel);
 }
 
 .icon-btn:disabled {
@@ -191,7 +177,7 @@
 }
 
 :is(a, button):focus-visible {
-  outline: 3px solid color-mix(in oklab, var(--brand) 60%, var(--ink));
+  outline: 2px solid color-mix(in oklab, var(--brand) 60%, var(--ink));
   outline-offset: 2px;
 }
 
@@ -219,18 +205,16 @@
 .delivery button {
   font: inherit;
   flex: none;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #ffffff;
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
-}
-
-.delivery button:hover {
-  border-color: var(--ink);
 }
 
 /* ---------- Aviso de vista previa ---------- */
@@ -255,7 +239,7 @@
 .products {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: 20px var(--gap);
 }
 
 /* Toda la página a lo ancho de la pantalla (el catálogo), no en una columna central. */
@@ -280,7 +264,7 @@
   margin: 0;
   padding: 32px 24px;
   border: 1px dashed color-mix(in oklab, var(--ink) 18%, var(--border));
-  border-radius: var(--radius-tile);
+  border-radius: var(--radius);
   max-width: none;
 }
 
@@ -289,23 +273,23 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 18px;
-  background: var(--ink);
-  color: #ffffff;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
 }
 
 .state h1,
 .state h2 {
   margin: 8px 0 0;
-  font-size: clamp(34px, 8vw, 56px);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.05em;
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .state--inline h2 {
-  font-size: clamp(28px, 6vw, 40px);
+  font-size: 20px;
 }
 
 .state p {
@@ -319,30 +303,29 @@
   margin: 0;
   padding: 14px 18px;
   border: 1px solid #f3cfca;
-  border-radius: 18px;
+  border-radius: var(--radius-sm);
   background: #fdecea;
   color: #a4161a;
   font-size: 14px;
 }
 
 .shimmer {
-  background: linear-gradient(90deg, #ecece8 25%, #f6f6f3 37%, #ecece8 63%);
+  background: linear-gradient(90deg, #eeeef1 25%, #f7f7f9 37%, #eeeef1 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
 }
 
 @media (min-width: 640px) {
   :host {
-    --gap: 14px;
-    --radius-tile: 30px;
+    --gap: 20px;
+  }
+
+  .products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .shell {
     padding: 0 24px;
-  }
-
-  .tile {
-    padding: 26px;
   }
 }
 
@@ -362,13 +345,6 @@
   }
   to {
     background-position: 0 0;
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
   }
 }
 

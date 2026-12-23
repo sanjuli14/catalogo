@@ -43,7 +43,7 @@ const CURRENCIES = [
     /* Computadora: tiles anchos a la izquierda y angostos a la derecha. */
     @media (min-width: 900px) {
       .settings {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
       }
     }
   `,
@@ -62,8 +62,8 @@ const CURRENCIES = [
         <form class="form-tiles settings" [formGroup]="form" (ngSubmit)="save()">
           <section class="card form-tile">
             <header class="form-tile__head">
-              <span class="kicker">01 · {{ t('settings.identity') }}</span>
-              <h3>{{ t('settings.identityTitle') }}</h3>
+              <h3>{{ t('settings.identity') }}</h3>
+              <p class="muted">{{ t('settings.identityTitle') }}</p>
             </header>
             <div class="form-grid">
               <div class="field form-grid__full">
@@ -119,8 +119,8 @@ const CURRENCIES = [
 
           <section class="card form-tile">
             <header class="form-tile__head">
-              <span class="kicker">02 · {{ t('settings.look') }}</span>
-              <h3>{{ t('itemForm.photosTitle') }}</h3>
+              <h3>{{ t('settings.look') }}</h3>
+              <p class="muted">{{ t('settings.lookHint') }}</p>
             </header>
             <div class="settings__colors">
               <label class="field">
@@ -146,8 +146,8 @@ const CURRENCIES = [
 
           <section class="card form-tile">
             <header class="form-tile__head">
-              <span class="kicker">03 · {{ t('settings.contact') }}</span>
-              <h3>{{ t('settings.contactTitle') }}</h3>
+              <h3>{{ t('settings.contact') }}</h3>
+              <p class="muted">{{ t('settings.contactTitle') }}</p>
             </header>
             <div class="form-grid">
               <label class="field">
@@ -184,8 +184,8 @@ const CURRENCIES = [
 
           <section class="card form-tile">
             <header class="form-tile__head">
-              <span class="kicker">04 · {{ t('settings.socials') }}</span>
-              <h3>{{ t('settings.socialsTitle') }}</h3>
+              <h3>{{ t('settings.socials') }}</h3>
+              <p class="muted">{{ t('settings.socialsTitle') }}</p>
             </header>
             <label class="field">
               <span>Instagram</span>

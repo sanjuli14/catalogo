@@ -44,10 +44,29 @@ import { Turnstile, captchaEnabled } from '../../shared/turnstile';
           <input type="email" formControlName="email" autocomplete="email" />
         </label>
 
-        <label class="field">
-          <span>{{ t('common.password') }}</span>
-          <input type="password" formControlName="password" autocomplete="current-password" />
-        </label>
+        <div class="field">
+          <label for="login-password">{{ t('common.password') }}</label>
+          <div class="password-field">
+            <input
+              id="login-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              class="icon-button"
+              aria-controls="login-password"
+              [attr.aria-label]="t(showPassword() ? 'login.hidePassword' : 'login.showPassword')"
+              [title]="t(showPassword() ? 'login.hidePassword' : 'login.showPassword')"
+              (click)="showPassword.set(!showPassword())"
+            >
+              <app-icon [name]="showPassword() ? 'eyeOff' : 'eye'" [size]="18" />
+            </button>
+          </div>
+        </div>
 
         @if (error()) {
           <p class="alert">{{ error() }}</p>
@@ -84,6 +103,7 @@ export class Login {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+  protected readonly showPassword = signal(false);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly captchaEnabled = captchaEnabled;
@@ -92,6 +112,8 @@ export class Login {
 
   protected async submit(): Promise<void> {
     const { email, password } = this.form.getRawValue();
+    // Se vuelve a ocultar antes de enviar: no queda a la vista ni la guarda el navegador como texto.
+    this.showPassword.set(false);
     this.loading.set(true);
     this.error.set(null);
 

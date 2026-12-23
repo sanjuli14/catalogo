@@ -16,7 +16,7 @@ import { TranslocoDirective, translate } from '@jsverse/transloco';
 import { AppManifest } from '../../core/app-manifest';
 import { readableTextColor } from '../../core/color';
 import { CustomerProfile } from '../../core/customer';
-import { errorMessage } from '../../core/format';
+import { errorMessage, normalize } from '../../core/format';
 import { Language } from '../../core/i18n';
 import { Stats } from '../../core/stats';
 import { Business, Category, Item } from '../../core/models';
@@ -29,6 +29,7 @@ import { Cart } from './cart';
 import { CartSheet } from './cart-sheet';
 import { CatalogAppBar } from './catalog-app-bar';
 import { CustomerSheet } from './customer-sheet';
+import { LoyaltyBanner } from './loyalty-banner';
 import { ProductCard } from './product-card';
 import { PublicCatalog, catalogUrl, contactUrl, shareCatalogMessage } from './public-catalog';
 
@@ -49,6 +50,7 @@ const SOCIALS = {
     ProductCard,
     CartSheet,
     CustomerSheet,
+    LoyaltyBanner,
     TranslocoDirective,
     LangSwitch,
     CatalogAppBar,
@@ -116,13 +118,6 @@ export class Catalog implements OnInit, OnDestroy {
     this.visibleGroups().reduce((total, g) => total + g.items.length, 0),
   );
 
-  protected readonly itemCount = computed(() => this.items().length);
-  /** Título del tile del contador: "Productos", "Servicios" o "En catálogo" si hay de ambos. */
-  protected readonly itemsLabel = computed(() => {
-    const kinds = new Set(this.items().map((i) => i.kind));
-    if (kinds.size !== 1) return 'catalog.inCatalog';
-    return kinds.has('service') ? 'catalog.services' : 'admin.tabs.products';
-  });
   protected readonly countLabel = countLabel;
   /** Cosas en el pedido: la barra de abajo abre el pedido en vez de una consulta. */
   protected readonly cartCount = computed(() => {
@@ -261,11 +256,6 @@ export class Catalog implements OnInit, OnDestroy {
   protected scrollToContact(): void {
     this.contactSection()?.nativeElement.scrollIntoView({ behavior: 'smooth' });
   }
-}
-
-/** Minúsculas y sin acentos, para buscar "cafe" y encontrar "Café". */
-function normalize(text: string): string {
-  return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 function withProtocol(url: string): string {

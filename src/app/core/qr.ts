@@ -57,8 +57,8 @@ export async function renderQr(url: string, options: QrOptions): Promise<HTMLCan
   return canvas;
 }
 
-/** Si el logo no carga, el código sale sin logo (sigue sirviendo). */
-async function loadBitmap(url: string): Promise<ImageBitmap | null> {
+/** null si el logo no carga: lo que se dibuja sale sin logo y sigue sirviendo. */
+export async function loadBitmap(url: string): Promise<ImageBitmap | null> {
   try {
     const response = await fetch(url);
     return await createImageBitmap(await response.blob());

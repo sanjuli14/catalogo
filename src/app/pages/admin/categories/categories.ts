@@ -11,34 +11,6 @@ import { CurrentBusiness } from '../current-business';
 @Component({
   selector: 'app-categories',
   imports: [FormsModule, Icon, TranslocoDirective],
-  styles: `
-    .cat-board {
-      display: grid;
-      gap: var(--gap);
-      margin-bottom: 16px;
-    }
-
-    .cat-add {
-      display: grid;
-      align-content: space-between;
-      gap: 18px;
-    }
-
-    .cat-index {
-      width: 28px;
-      padding-left: 6px;
-      color: var(--color-muted);
-      font-size: 13px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    @media (min-width: 900px) {
-      .cat-board {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-      }
-    }
-  `,
   template: `
     <ng-container *transloco="let t">
       <section class="section-header">
@@ -48,30 +20,22 @@ import { CurrentBusiness } from '../current-business';
         </div>
       </section>
 
-      <!-- Tablero: agregar una categoría (tile ancho) y cuántas hay. -->
-      <div class="cat-board">
-        <form class="card cat-add" (ngSubmit)="add()">
-          <label class="kicker" for="new-category">{{ t('categories.new') }}</label>
-          <div class="inline-form">
-            <input
-              id="new-category"
-              class="input"
-              name="newName"
-              [placeholder]="t('categories.placeholder')"
-              [(ngModel)]="newName"
-              maxlength="60"
-            />
-            <button type="submit" class="button" [disabled]="!newName.trim() || busy()">
-              <app-icon name="plus" [size]="18" /> {{ t('categories.add') }}
-            </button>
-          </div>
-        </form>
-        <div class="stat">
-          <span class="kicker">{{ t('admin.tabs.categories') }}</span>
-          <span class="stat__value">{{ loading() ? '–' : categories().length }}</span>
-          <app-icon class="stat__icon" name="layers" [size]="20" />
+      <form class="card field" (ngSubmit)="add()">
+        <label for="new-category">{{ t('categories.new') }}</label>
+        <div class="inline-form">
+          <input
+            id="new-category"
+            class="input"
+            name="newName"
+            [placeholder]="t('categories.placeholder')"
+            [(ngModel)]="newName"
+            maxlength="60"
+          />
+          <button type="submit" class="button" [disabled]="!newName.trim() || busy()">
+            <app-icon name="plus" [size]="18" /> {{ t('categories.add') }}
+          </button>
         </div>
-      </div>
+      </form>
 
       @if (error(); as error) {
         <p class="alert">{{ error }}</p>
@@ -102,9 +66,7 @@ import { CurrentBusiness } from '../current-business';
                   </button>
                 </form>
               } @else {
-                <span class="cat-index" aria-hidden="true">{{
-                  i < 9 ? '0' + (i + 1) : i + 1
-                }}</span>
+                <span class="list__index" aria-hidden="true">{{ i + 1 }}</span>
                 <span class="list__grow list__title">{{ category.name }}</span>
                 <div class="list__actions">
                   <button

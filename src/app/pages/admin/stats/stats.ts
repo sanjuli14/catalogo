@@ -29,12 +29,10 @@ interface Day {
           <h2>{{ t('stats.title') }}</h2>
           <p class="muted">{{ t('stats.lead') }}</p>
         </div>
-        <div class="periods" role="group" [attr.aria-label]="t('stats.period')">
+        <div class="segmented" role="group" [attr.aria-label]="t('stats.period')">
           @for (option of periods; track option) {
             <button
               type="button"
-              class="button button--sm"
-              [class.button--ghost]="period() !== option"
               [attr.aria-pressed]="period() === option"
               (click)="setPeriod(option)"
             >
@@ -49,27 +47,24 @@ interface Day {
       }
 
       <section class="stats" [attr.aria-label]="t('items.summary')">
-        <div class="stat stat--wide stat--accent">
-          <span class="kicker">{{ t('stats.catalogViews') }}</span>
+        <div class="stat">
+          <span class="stat__label">{{ t('stats.catalogViews') }}</span>
           <span class="stat__value">{{ data()?.catalog_views ?? '–' }}</span>
-          <app-icon class="stat__icon" name="store" [size]="20" />
         </div>
         <div class="stat">
-          <span class="kicker">{{ t('stats.itemViews') }}</span>
+          <span class="stat__label">{{ t('stats.itemViews') }}</span>
           <span class="stat__value">{{ data()?.item_views ?? '–' }}</span>
-          <app-icon class="stat__icon" name="eye" [size]="20" />
         </div>
         <div class="stat">
-          <span class="kicker">{{ t('stats.whatsappClicks') }}</span>
+          <span class="stat__label">{{ t('stats.whatsappClicks') }}</span>
           <span class="stat__value">{{ data()?.whatsapp_clicks ?? '–' }}</span>
-          <app-icon class="stat__icon" name="whatsapp" [size]="20" />
         </div>
       </section>
 
       <!-- Visitas por día (catálogo + productos). Tocar o pasar el mouse muestra el detalle. -->
       <section class="card chart">
         <header class="chart__head">
-          <span class="kicker">{{ t('stats.perDay') }}</span>
+          <h3>{{ t('stats.perDay') }}</h3>
           <span class="chart__detail" aria-live="polite">
             @if (selectedDay(); as day) {
               <strong>{{ formatDay(day.date) }}</strong> ·
@@ -111,7 +106,7 @@ interface Day {
         }
       </section>
 
-      <h3 class="kicker list-title">{{ t('stats.topItems') }}</h3>
+      <h3 class="list-title">{{ t('stats.topItems') }}</h3>
       @if (!loading()) {
         @if (!topItems().length) {
           <p class="empty">{{ t('stats.noItems') }}</p>
@@ -119,7 +114,7 @@ interface Day {
           <ul class="list">
             @for (row of topItems(); track row.item.id; let i = $index) {
               <li class="list__row">
-                <span class="rank" aria-hidden="true">{{ i < 9 ? '0' + (i + 1) : i + 1 }}</span>
+                <span class="list__index" aria-hidden="true">{{ i + 1 }}</span>
                 @if (row.item.photos.length) {
                   <img class="thumb" [src]="api.imageUrl(row.item.photos[0])" alt="" />
                 } @else {
@@ -146,15 +141,6 @@ interface Day {
     </ng-container>
   `,
   styles: `
-    .periods {
-      display: flex;
-      gap: 6px;
-    }
-
-    .stats {
-      margin-bottom: var(--gap);
-    }
-
     .chart {
       display: grid;
       gap: 14px;
@@ -166,6 +152,11 @@ interface Day {
       gap: 4px 12px;
       align-items: baseline;
       justify-content: space-between;
+    }
+
+    .chart__head h3 {
+      margin: 0;
+      font-size: 16px;
     }
 
     .chart__detail {
@@ -180,9 +171,9 @@ interface Day {
 
     .chart__plot {
       display: flex;
-      gap: 2px;
+      gap: 3px;
       align-items: stretch;
-      height: 160px;
+      height: 180px;
       border-bottom: 1px solid var(--color-border-strong);
     }
 
@@ -194,7 +185,7 @@ interface Day {
       min-width: 0;
       padding: 0;
       border: none;
-      border-radius: 4px 4px 0 0;
+      border-radius: 3px 3px 0 0;
       background: none;
       cursor: pointer;
     }
@@ -207,7 +198,7 @@ interface Day {
     .chart__bar {
       width: 100%;
       min-height: 2px;
-      border-radius: 4px 4px 0 0;
+      border-radius: 3px 3px 0 0;
       background: var(--color-primary);
     }
 
@@ -219,28 +210,8 @@ interface Day {
       font-size: 12px;
     }
 
-    .list-title {
-      margin: 28px 0 4px;
-    }
-
-    .rank {
-      width: 28px;
-      padding-left: 6px;
-      color: var(--color-muted);
-      font-size: 13px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
     .note {
-      margin-top: 20px;
-      font-size: 13px;
-    }
-
-    @media (min-width: 900px) {
-      .stats {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
+      margin: 4px 0 0;
     }
   `,
 })

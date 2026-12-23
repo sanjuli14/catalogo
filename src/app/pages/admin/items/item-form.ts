@@ -52,10 +52,11 @@ interface PhotoDraft {
     <ng-container *transloco="let t">
       <section class="section-header">
         <div>
-          <span class="kicker">{{ t(id() ? 'items.edit' : 'items.add') }}</span>
-          <h2 [class.is-long]="heading().length > longHeading">{{ heading() }}</h2>
+          <a class="back-link" routerLink="..">
+            <app-icon name="arrowLeft" [size]="16" /> {{ t('items.title') }}
+          </a>
+          <h2>{{ heading() }}</h2>
         </div>
-        <a class="button button--ghost" routerLink="..">{{ t('itemForm.back') }}</a>
       </section>
 
       @if (loading()) {
@@ -64,8 +65,8 @@ interface PhotoDraft {
         <form class="form-tiles item-form" [formGroup]="form" (ngSubmit)="save()">
           <section class="card form-tile item-form__info">
             <header class="form-tile__head">
-              <span class="kicker">01 · {{ t('itemForm.info') }}</span>
-              <h3>{{ t('itemForm.infoTitle') }}</h3>
+              <h3>{{ t('itemForm.info') }}</h3>
+              <p class="muted">{{ t('itemForm.infoTitle') }}</p>
             </header>
             <div class="form-grid">
               <label class="field">
@@ -100,8 +101,8 @@ interface PhotoDraft {
 
           <section class="card form-tile">
             <header class="form-tile__head">
-              <span class="kicker">02 · {{ t('itemForm.price') }}</span>
-              <h3>{{ t('itemForm.priceTitle') }}</h3>
+              <h3>{{ t('itemForm.price') }}</h3>
+              <p class="muted">{{ t('itemForm.priceTitle') }}</p>
             </header>
             <label class="field">
               <span>{{ t('itemForm.price') }} ({{ current.business()?.currency }})</span>
@@ -133,8 +134,8 @@ interface PhotoDraft {
 
           <section class="card form-tile">
             <header class="form-tile__head">
-              <span class="kicker">03 · {{ t('itemForm.status') }}</span>
-              <h3>{{ t('itemForm.statusTitle') }}</h3>
+              <h3>{{ t('itemForm.status') }}</h3>
+              <p class="muted">{{ t('itemForm.statusTitle') }}</p>
             </header>
             <div class="field">
               <label class="check">
@@ -153,10 +154,9 @@ interface PhotoDraft {
 
           <section class="card form-tile item-form__wide">
             <header class="form-tile__head">
-              <span class="kicker">04 · {{ t('itemForm.variants') }}</span>
-              <h3>{{ t('itemForm.variantsTitle') }}</h3>
+              <h3>{{ t('itemForm.variants') }}</h3>
+              <p class="muted">{{ t('itemForm.variantsHint') }}</p>
             </header>
-            <p class="muted variants-hint">{{ t('itemForm.variantsHint') }}</p>
             @if (variants.length) {
               <label class="field">
                 <span>{{ t('itemForm.variantLabel') }}</span>
@@ -235,10 +235,8 @@ interface PhotoDraft {
 
           <section class="card form-tile item-form__wide">
             <header class="form-tile__head">
-              <span class="kicker"
-                >05 · {{ t('itemForm.photos', { count: photos().length, max: maxPhotos }) }}</span
-              >
-              <h3>{{ t('itemForm.photosTitle') }}</h3>
+              <h3>{{ t('itemForm.photos', { count: photos().length, max: maxPhotos }) }}</h3>
+              <p class="muted">{{ t('itemForm.photosHint') }}</p>
             </header>
             <div class="field">
               <div class="photos">
@@ -263,11 +261,10 @@ interface PhotoDraft {
                       multiple
                       (change)="addPhotos($event)"
                     />
-                    + {{ t('itemForm.addPhoto') }}
+                    <app-icon name="plus" [size]="18" /> {{ t('itemForm.addPhoto') }}
                   </label>
                 }
               </div>
-              <small>{{ t('itemForm.photosHint') }}</small>
             </div>
           </section>
 
@@ -290,11 +287,6 @@ interface PhotoDraft {
       grid-column: 1 / -1;
     }
 
-    .variants-hint {
-      margin: 0;
-      font-size: 14px;
-    }
-
     .variant-rows {
       display: grid;
       gap: 10px;
@@ -311,7 +303,7 @@ interface PhotoDraft {
       align-items: end;
       padding: 12px;
       border: 1px solid var(--color-border);
-      border-radius: 16px;
+      border-radius: var(--radius-sm);
     }
 
     .variant-row .check {
@@ -337,7 +329,7 @@ interface PhotoDraft {
     /* Computadora: información a la izquierda; precio y estado apilados a la derecha. */
     @media (min-width: 900px) {
       .item-form {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
       }
 
       .item-form__info {
@@ -385,9 +377,6 @@ export class ItemForm implements OnDestroy {
     },
     { validators: compareAtAbovePrice },
   );
-
-  /** Desde este largo el título usa letra más chica (si no, ocupa 4 renglones en el celular). */
-  protected readonly longHeading = 22;
 
   /** Título de la página: el nombre mientras se edita. */
   protected heading(): string {

@@ -17,7 +17,7 @@ const NAMES: Record<Lang, string> = { es: 'Español', en: 'English' };
       [attr.lang]="next()"
       (click)="language.set(next())"
     >
-      <app-icon name="globe" [size]="16" /> {{ names[next()] }}
+      <app-icon name="globe" [size]="16" /> <span class="button__text">{{ names[next()] }}</span>
     </button>
   `,
   host: { class: 'lang-switch' },

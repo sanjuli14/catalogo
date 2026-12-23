@@ -43,6 +43,11 @@ export const routes: Routes = [
     path: 'definir-contrasena',
     loadComponent: () => import('./pages/set-password/set-password').then((m) => m.SetPassword),
   },
+  {
+    // Tarjeta de fidelidad de un cliente, con su enlace privado.
+    path: 'tarjeta/:token',
+    loadComponent: () => import('./pages/loyalty-card/loyalty-card').then((m) => m.LoyaltyCardPage),
+  },
   // Después de las rutas fijas: cualquier otro segmento es el slug de un negocio (/mi-tienda).
   { path: ':slug', loadComponent: () => import('./pages/catalog/catalog').then((m) => m.Catalog) },
   {

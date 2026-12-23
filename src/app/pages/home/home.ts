@@ -13,12 +13,12 @@ const FEATURES: { icon: IconName; key: string }[] = [
   { icon: 'download', key: 'share' },
 ];
 
-/** Productos de muestra de la maqueta de celular. */
+/** Productos de la muestra (dibujos en public/icono/muestra). */
 const PREVIEW = [
-  { name: 'cappuccino', price: '$2.75', tone: 'a' },
-  { name: 'cake', price: '$18.00', tone: 'b' },
-  { name: 'croissant', price: '$1.50', tone: 'c' },
-  { name: 'lemonade', price: '$2.00', tone: 'd' },
+  { name: 'cappuccino', price: '$2.75', image: 'capuchino' },
+  { name: 'cake', price: '$18.00', image: 'cake' },
+  { name: 'croissant', price: '$1.50', image: 'croissant' },
+  { name: 'lemonade', price: '$2.00', image: 'limonada' },
 ];
 
 @Component({
@@ -27,74 +27,76 @@ const PREVIEW = [
   template: `
     <div class="landing" *transloco="let t">
       <header class="nav">
-        <a class="nav__brand" routerLink="/">
-          <img src="icono/icono.png" alt="" width="34" height="34" />
-          {{ t('common.appName') }}
-        </a>
-        <div class="nav__actions">
-          <app-lang-switch />
-          @if (auth.profile(); as profile) {
-            <a class="button button--sm" [routerLink]="homeFor(profile.role)">{{
-              t('common.goToPanel')
-            }}</a>
-          } @else {
-            <a class="button button--ghost button--sm" routerLink="/login">{{
-              t('common.signIn')
-            }}</a>
-          }
+        <div class="wrap nav__inner">
+          <a class="nav__brand" routerLink="/">
+            <img src="icono/icono.png" alt="" width="30" height="30" />
+            {{ t('common.appName') }}
+          </a>
+          <div class="nav__actions">
+            <app-lang-switch />
+            @if (auth.profile(); as profile) {
+              <a class="button button--sm" [routerLink]="homeFor(profile.role)">{{
+                t('common.goToPanel')
+              }}</a>
+            } @else {
+              <a class="button button--ghost button--sm" routerLink="/login">{{
+                t('common.signIn')
+              }}</a>
+            }
+          </div>
         </div>
       </header>
 
-      <!-- Tablero bento: titular gigante, maqueta, beneficios y llamada final. -->
-      <main class="board">
-        <section class="tile hero">
-          <span class="kicker">{{ t('home.kicker') }}</span>
+      <main>
+        <section class="wrap hero">
           <div>
-            <h1 class="headline">
-              {{ t('home.headline') }} <span>{{ t('home.headlineAccent') }}</span>
-            </h1>
+            <h1>{{ t('home.headline') }} {{ t('home.headlineAccent') }}</h1>
             <p class="hero__lead">{{ t('home.lead') }}</p>
             <div class="hero__cta">
               @if (auth.profile(); as profile) {
-                <a class="button button--lg" [routerLink]="homeFor(profile.role)">
-                  {{ t('common.goToPanel') }} <app-icon name="arrowUpRight" [size]="18" />
-                </a>
+                <a class="button button--lg" [routerLink]="homeFor(profile.role)">{{
+                  t('common.goToPanel')
+                }}</a>
               } @else {
-                <a class="button button--lg" routerLink="/registro">
-                  {{ t('home.create') }} <app-icon name="arrowUpRight" [size]="18" />
-                </a>
+                <a class="button button--lg" routerLink="/registro">{{ t('home.create') }}</a>
                 <a class="button button--ghost button--lg" routerLink="/login">{{
                   t('home.haveAccount')
                 }}</a>
               }
             </div>
+            <p class="hero__note">{{ t('home.kicker') }}</p>
           </div>
-        </section>
 
-        <section class="tile phone-tile" [attr.aria-label]="t('home.previewLabel')">
-          <div class="phone">
-            <div class="phone__screen">
-              <div class="phone__board">
-                <div class="phone__hero">
-                  <span class="phone__kicker">{{ t('home.preview.kicker') }}</span>
-                  <p class="phone__name">{{ t('home.preview.business') }}</p>
-                </div>
-                <div class="phone__logo">A</div>
-                <span class="phone__cta"
-                  ><app-icon name="whatsapp" [size]="13" /> {{ t('home.preview.order') }}</span
-                >
-              </div>
-              <div class="phone__chips">
+          <!-- Muestra de un catálogo, con la misma forma que el de verdad. -->
+          <div class="sample" role="img" [attr.aria-label]="t('home.previewLabel')">
+            <div class="sample__bar">
+              <span class="sample__logo">C</span>
+              <span class="sample__name">{{ t('home.preview.business') }}</span>
+              <app-icon name="share" [size]="16" />
+            </div>
+            <div class="sample__body">
+              <span class="sample__order">
+                <app-icon name="whatsapp" [size]="16" /> {{ t('home.preview.order') }}
+              </span>
+              <div class="sample__chips">
                 <span class="is-active">{{ t('home.preview.all') }}</span
                 ><span>{{ t('home.preview.drinks') }}</span
                 ><span>{{ t('home.preview.desserts') }}</span>
               </div>
-              <div class="phone__grid">
-                @for (product of preview; track product.name; let first = $first) {
-                  <div class="phone__card" [class.is-featured]="first">
-                    <span [class]="'phone__img tone-' + product.tone"></span>
-                    <span class="phone__pname">{{ t('home.preview.' + product.name) }}</span>
-                    <span class="phone__price">{{ product.price }}</span>
+              <div class="sample__grid">
+                @for (product of preview; track product.name) {
+                  <div class="sample__product">
+                    <img
+                      [src]="'icono/muestra/' + product.image + '.svg'"
+                      alt=""
+                      width="200"
+                      height="200"
+                    />
+                    <span class="sample__title">{{ t('home.preview.' + product.name) }}</span>
+                    <span class="sample__foot">
+                      <strong>{{ product.price }}</strong>
+                      <span class="sample__add"><app-icon name="plus" [size]="14" /></span>
+                    </span>
                   </div>
                 }
               </div>
@@ -102,29 +104,26 @@ const PREVIEW = [
           </div>
         </section>
 
-        @for (feature of features; track feature.key; let i = $index) {
-          <section class="tile feature">
-            <span class="feature__icon"><app-icon [name]="feature.icon" [size]="20" /></span>
-            <div>
-              <span class="kicker">0{{ i + 1 }}</span>
-              <h2>{{ t('home.features.' + feature.key + '.title') }}</h2>
-              <p>{{ t('home.features.' + feature.key + '.text') }}</p>
-            </div>
-          </section>
-        }
+        <section class="features">
+          <div class="wrap features__grid">
+            @for (feature of features; track feature.key) {
+              <div class="feature">
+                <app-icon [name]="feature.icon" [size]="22" />
+                <h2>{{ t('home.features.' + feature.key + '.title') }}</h2>
+                <p>{{ t('home.features.' + feature.key + '.text') }}</p>
+              </div>
+            }
+          </div>
+        </section>
 
-        <section class="tile closing">
-          <h2 class="headline">
-            {{ t('home.closing') }} <span>{{ t('home.closingAccent') }}</span>
-          </h2>
+        <section class="wrap closing">
+          <h2>{{ t('home.closing') }} {{ t('home.closingAccent') }}</h2>
           @if (auth.profile(); as profile) {
-            <a class="button button--lg closing__button" [routerLink]="homeFor(profile.role)">
-              {{ t('common.goToPanel') }} <app-icon name="arrowUpRight" [size]="18" />
-            </a>
+            <a class="button button--lg" [routerLink]="homeFor(profile.role)">{{
+              t('common.goToPanel')
+            }}</a>
           } @else {
-            <a class="button button--lg closing__button" routerLink="/registro">
-              {{ t('home.create') }} <app-icon name="arrowUpRight" [size]="18" />
-            </a>
+            <a class="button button--lg" routerLink="/registro">{{ t('home.create') }}</a>
           }
         </section>
       </main>
@@ -133,17 +132,26 @@ const PREVIEW = [
   styles: `
     .landing {
       min-height: 100dvh;
-      padding-bottom: 16px;
-      background: var(--color-bg);
+      background: var(--color-surface);
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding-inline: 20px;
     }
 
     .nav {
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .nav__inner {
       display: flex;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 16px;
+      min-height: 64px;
     }
 
     .nav__actions {
@@ -152,72 +160,65 @@ const PREVIEW = [
       align-items: center;
     }
 
+    /* Celulares angostos: sin borde ni aire de más, para que entren los dos botones. */
+    @media (max-width: 379px) {
+      .nav__inner {
+        gap: 4px;
+        padding-inline: 12px;
+      }
+
+      .nav__actions {
+        gap: 4px;
+      }
+
+      .nav__actions .button {
+        padding: 0 10px;
+      }
+
+      .nav__brand img {
+        display: none;
+      }
+    }
+
     .nav__brand {
       display: flex;
       gap: 10px;
       align-items: center;
       color: var(--color-text);
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-weight: 650;
+      letter-spacing: -0.01em;
       text-decoration: none;
     }
 
     .nav__brand img {
-      border-radius: 10px;
-    }
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--gap);
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-
-    .board > * {
-      animation: rise-in 0.5s var(--ease) backwards;
-    }
-
-    .board > :nth-child(2) {
-      animation-delay: 0.06s;
-    }
-
-    .board > :nth-child(n + 3) {
-      animation-delay: 0.12s;
-    }
-
-    .tile {
-      min-width: 0;
-      padding: 22px;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-tile);
-      background: var(--color-surface);
+      border-radius: 8px;
     }
 
     .hero {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: grid;
       gap: 48px;
+      align-items: center;
+      padding-block: 48px 56px;
+    }
+
+    .hero > * {
+      min-width: 0;
     }
 
     h1 {
-      font-size: clamp(46px, 13vw, 104px);
-    }
-
-    h1 span,
-    .closing span {
-      color: var(--color-primary);
+      max-width: 14ch;
+      margin: 0;
+      font-size: clamp(36px, 5.2vw, 60px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
     }
 
     .hero__lead {
-      max-width: 48ch;
-      margin: 22px 0 0;
+      max-width: 46ch;
+      margin: 20px 0 0;
       color: var(--color-muted);
-      font-size: 17px;
+      font-size: 18px;
       line-height: 1.55;
     }
 
@@ -228,287 +229,193 @@ const PREVIEW = [
       margin-top: 28px;
     }
 
+    .hero__note {
+      margin: 14px 0 0;
+      color: var(--color-muted);
+      font-size: 14px;
+    }
+
     .button--lg {
-      min-height: 56px;
-      padding: 0 24px;
+      min-height: 48px;
+      padding: 0 20px;
+      font-size: 15px;
+    }
+
+    /* ---------- Muestra de catálogo (con los colores de un negocio de ejemplo) ---------- */
+    .sample {
+      justify-self: center;
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
       border-radius: 16px;
-      font-size: 16px;
+      background: #ffffff;
+      box-shadow: var(--shadow-lg);
     }
 
-    .feature {
+    .sample__bar {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 28px;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
     }
 
-    .feature:nth-child(3) {
-      grid-column: 1 / -1;
-    }
-
-    .feature__icon {
+    .sample__logo {
       display: grid;
       place-items: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--color-text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #a3400d;
       color: #ffffff;
+      font-weight: 600;
     }
 
-    .feature h2 {
-      margin: 10px 0 0;
-      font-size: clamp(22px, 5.6vw, 30px);
-      line-height: 1;
-      letter-spacing: -0.045em;
-    }
-
-    .feature p {
-      margin: 10px 0 0;
-      color: var(--color-muted);
+    .sample__name {
+      flex: 1;
       font-size: 15px;
-      line-height: 1.5;
+      font-weight: 650;
     }
 
-    .closing {
-      grid-column: 1 / -1;
+    .sample__body {
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .sample__order {
       display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      align-items: flex-end;
-      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      border-radius: 8px;
+      background: #a3400d;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sample__chips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sample__chips span {
+      padding: 4px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 550;
+    }
+
+    .sample__chips .is-active {
       border-color: var(--color-text);
       background: var(--color-text);
       color: #ffffff;
     }
 
-    .closing h2 {
-      font-size: clamp(40px, 10vw, 88px);
-    }
-
-    .closing span {
-      color: var(--purple-400);
-    }
-
-    .closing__button {
-      background: #ffffff;
-      color: var(--color-text);
-    }
-
-    .closing__button:hover:not(:disabled) {
-      background: var(--purple-100);
-    }
-
-    /* ---------- Tile de color con la maqueta de celular ---------- */
-    .phone-tile {
-      grid-column: 1 / -1;
+    .sample__grid {
       display: grid;
-      place-items: center;
-      padding: 36px 16px;
-      overflow: hidden;
-      border-color: transparent;
-      background: var(--color-primary);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
 
-    .phone {
-      width: 272px;
-      padding: 10px;
-      border-radius: 42px;
-      background: #111014;
-      box-shadow: 0 40px 80px -30px rgb(17 16 20 / 0.6);
-      transform: rotate(-4deg);
-    }
-
-    .phone__screen {
-      height: 540px;
-      padding: 12px 10px;
-      overflow: hidden;
-      border-radius: 33px;
-      background: #f6f5f2;
-    }
-
-    .phone__board {
+    .sample__product {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      font-size: 14px;
     }
 
-    .phone__hero {
-      grid-column: 1 / -1;
-      padding: 12px;
-      border: 1px solid #e7e5df;
-      border-radius: 16px;
-      background: #ffffff;
-    }
-
-    .phone__kicker {
-      color: #6b6975;
-      font-size: 7px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .phone__name {
-      margin: 16px 0 0;
-      font-size: 27px;
-      font-weight: 800;
-      line-height: 0.92;
-      letter-spacing: -0.055em;
-    }
-
-    .phone__logo {
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1.3;
-      border-radius: 16px;
-      background: #7c2d12;
-      color: #fde68a;
-      font-size: 30px;
-      font-weight: 800;
-    }
-
-    .phone__cta {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      justify-content: flex-end;
-      padding: 10px;
-      border-radius: 16px;
-      background: #c2410c;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-    }
-
-    .phone__chips {
-      display: flex;
-      gap: 4px;
-      margin: 10px 0 0;
-    }
-
-    .phone__chips span {
-      padding: 5px 8px;
-      border-radius: 7px;
-      color: #6b6975;
-      font-size: 9px;
-      font-weight: 650;
-    }
-
-    .phone__chips .is-active {
-      background: #111014;
-      color: #ffffff;
-    }
-
-    .phone__grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .phone__card {
-      display: grid;
-      gap: 1px;
-      padding: 4px 4px 7px;
-      border: 1px solid #e7e5df;
-      border-radius: 14px;
-      background: #ffffff;
-    }
-
-    .phone__card.is-featured {
-      grid-column: 1 / -1;
-    }
-
-    .phone__img {
-      aspect-ratio: 1;
-      margin-bottom: 4px;
+    .sample__product img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1.25;
+      object-fit: cover;
+      margin-bottom: 8px;
       border-radius: 10px;
     }
 
-    .is-featured .phone__img {
-      aspect-ratio: 2.1;
+    .sample__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
     }
 
-    .tone-a {
-      background: radial-gradient(circle at 50% 45%, #fde68a 0 22%, #b45309 60%, #78350f);
+    .sample__add {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--color-text);
+      color: #ffffff;
     }
 
-    .tone-b {
-      background: radial-gradient(circle at 50% 45%, #fecdd3 0 22%, #e11d48 62%, #881337);
+    /* ---------- Beneficios y cierre ---------- */
+    .features {
+      border-block: 1px solid var(--color-border);
+      background: var(--color-bg);
     }
 
-    .tone-c {
-      background: radial-gradient(circle at 50% 45%, #fef3c7 0 22%, #d97706 60%, #92400e);
+    .features__grid {
+      display: grid;
+      gap: 32px 48px;
+      padding-block: 48px;
     }
 
-    .tone-d {
-      background: radial-gradient(circle at 50% 45%, #d9f99d 0 22%, #16a34a 60%, #14532d);
+    .feature app-icon {
+      color: var(--color-primary);
     }
 
-    .phone__pname {
-      padding: 0 3px;
-      font-size: 10px;
-      font-weight: 700;
+    .feature h2 {
+      margin: 12px 0 0;
+      font-size: 18px;
     }
 
-    .is-featured .phone__pname {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+    .feature p {
+      max-width: 38ch;
+      margin: 4px 0 0;
+      color: var(--color-muted);
+      font-size: 15px;
     }
 
-    .phone__price {
-      padding: 0 3px;
-      font-size: 11px;
-      font-weight: 800;
+    .closing {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 56px;
     }
 
-    @media (min-width: 640px) {
-      .nav {
-        padding: 20px 24px;
+    .closing h2 {
+      margin: 0;
+      font-size: clamp(26px, 3.4vw, 36px);
+      letter-spacing: -0.025em;
+    }
+
+    @media (min-width: 720px) {
+      .wrap {
+        padding-inline: 32px;
       }
 
-      .board {
-        padding: 0 24px;
-      }
-
-      .tile {
-        padding: 32px;
-      }
-
-      .feature:nth-child(3) {
-        grid-column: auto;
-      }
-
-      .board .feature:nth-child(5) {
-        grid-column: 1 / -1;
+      .features__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 960px) {
-      .board {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-      }
-
       .hero {
-        grid-column: span 8;
-        padding: 40px 44px 44px;
+        grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+        gap: 64px;
+        padding-block: 64px 72px;
       }
 
-      .phone-tile {
-        grid-column: span 4;
-      }
-
-      .board > .feature:nth-child(n) {
-        grid-column: span 4;
-        min-height: 240px;
-      }
-
-      .closing {
-        padding: 40px 44px 44px;
+      .sample {
+        justify-self: end;
       }
     }
   `,

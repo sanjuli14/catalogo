@@ -1,13 +1,12 @@
 <ng-container *transloco="let t">
   @if (loading()) {
     <div class="shell layout skeleton" aria-busy="true" [attr.aria-label]="t('product.loading')">
-      <div class="stage skeleton__tile shimmer"></div>
-      <div class="tile info">
+      <div class="stage shimmer"></div>
+      <div class="info">
         <div class="skeleton__line skeleton__line--short shimmer"></div>
         <div class="skeleton__line skeleton__line--title shimmer"></div>
         <div class="skeleton__line shimmer"></div>
       </div>
-      <div class="order skeleton__tile shimmer"></div>
     </div>
   } @else if (!business() || !item()) {
     <main class="state">
@@ -51,9 +50,9 @@
       </button>
     </app-catalog-app-bar>
 
-    <!-- Tablero del producto: foto grande a la izquierda y tiles de información a la derecha. -->
+    <!-- Foto a la izquierda y, a la derecha, una sola columna con todo lo del producto. -->
     <div class="shell layout">
-      <section class="tile stage" [attr.aria-label]="t('product.photos')">
+      <section class="stage" [attr.aria-label]="t('product.photos')">
         @if (p.photos.length > 1) {
           <div class="stage__bar">
             <div class="dots" role="group" [attr.aria-label]="t('product.photos')">
@@ -95,183 +94,183 @@
         }
       </section>
 
-      <section class="tile info">
-        <nav class="crumbs label" [attr.aria-label]="t('product.breadcrumb')">
-          <a [routerLink]="['/', b.slug]">{{ b.name }}</a>
-          @if (categoryName(); as category) {
-            <span aria-hidden="true">/</span>
-            <span>{{ category }}</span>
-          }
-        </nav>
-
-        <h1 class="display fit name" [style.--chars]="p.name.length">{{ p.name }}</h1>
-
-        <div class="info__foot">
-          <div class="price-block">
-            @if (before(); as before) {
-              <p class="price-was">
-                <s
-                  ><span class="visually-hidden">{{ t('card.before') }} </span>{{ before }}</s
-                >
-                <span class="price-off">-{{ discount() }}%</span>
-              </p>
+      <div class="details">
+        <section class="info">
+          <nav class="crumbs" [attr.aria-label]="t('product.breadcrumb')">
+            <a [routerLink]="['/', b.slug]">{{ b.name }}</a>
+            @if (categoryName(); as category) {
+              <span aria-hidden="true">/</span>
+              <span>{{ category }}</span>
             }
-            <p class="price figure" [class.is-ask]="p.price === null">{{ price() }}</p>
+          </nav>
+
+          <h1 class="name">{{ p.name }}</h1>
+
+          <div class="info__foot">
+            <div class="price-block">
+              @if (before(); as before) {
+                <p class="price-was">
+                  <s
+                    ><span class="visually-hidden">{{ t('card.before') }} </span>{{ before }}</s
+                  >
+                  <span class="price-off">-{{ discount() }}%</span>
+                </p>
+              }
+              <p class="price figure" [class.is-ask]="p.price === null">{{ price() }}</p>
+            </div>
+            <div class="meta">
+              @if (orderable()) {
+                <span class="status status--ok">{{ t('itemForm.available') }}</span>
+              } @else {
+                <span class="status status--out">{{ t('product.soldOut') }}</span>
+              }
+              <span class="meta__kind">{{ t('kind.' + p.kind) }}</span>
+              @if (isNew()) {
+                <span class="meta__kind">{{ t('card.new') }}</span>
+              }
+            </div>
           </div>
-          <div class="meta">
-            @if (orderable()) {
-              <span class="status status--ok">{{ t('itemForm.available') }}</span>
-            } @else {
-              <span class="status status--out">{{ t('product.soldOut') }}</span>
-            }
-            <span class="meta__kind">{{ t('kind.' + p.kind) }}</span>
-            @if (isNew()) {
-              <span class="meta__kind">{{ t('card.new') }}</span>
-            }
-          </div>
-        </div>
-      </section>
+        </section>
 
-      @if (orderable() && orderUrl(); as url) {
-        <section class="tile order" [attr.aria-label]="t('product.order')">
-          @if (p.variants.length) {
-            <div
-              class="variants"
-              role="radiogroup"
-              [attr.aria-label]="p.variant_label || t('product.options')"
-            >
-              <span class="label">{{ p.variant_label || t('product.options') }}</span>
-              <div class="variants__list">
-                @for (option of p.variants; track option.id) {
+        @if (orderable() && orderUrl(); as url) {
+          <section class="order" [attr.aria-label]="t('product.order')">
+            @if (p.variants.length) {
+              <div
+                class="variants"
+                role="radiogroup"
+                [attr.aria-label]="p.variant_label || t('product.options')"
+              >
+                <span class="label">{{ p.variant_label || t('product.options') }}</span>
+                <div class="variants__list">
+                  @for (option of p.variants; track option.id) {
+                    <button
+                      type="button"
+                      role="radio"
+                      class="variant"
+                      [class.is-active]="variantId() === option.id"
+                      [attr.aria-checked]="variantId() === option.id"
+                      [disabled]="!option.is_available"
+                      (click)="variantId.set(option.id)"
+                    >
+                      {{ option.name }}
+                      @if (!option.is_available) {
+                        <span class="visually-hidden">({{ t('card.soldOut') }})</span>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+            <!-- Solo los productos llevan cantidad; un servicio se solicita sin más. -->
+            @if (p.kind === 'product') {
+              <div class="quantity">
+                <div class="quantity__text">
+                  <span class="label">{{ t('product.quantity') }}</span>
+                  @if (p.price !== null && quantity() > 1) {
+                    <span class="quantity__total figure">{{
+                      t('product.total', { total: total() })
+                    }}</span>
+                  }
+                </div>
+                <div class="quantity__stepper">
                   <button
                     type="button"
-                    role="radio"
-                    class="variant"
-                    [class.is-active]="variantId() === option.id"
-                    [attr.aria-checked]="variantId() === option.id"
-                    [disabled]="!option.is_available"
-                    (click)="variantId.set(option.id)"
+                    (click)="changeQuantity(-1)"
+                    [disabled]="quantity() === 1"
+                    [attr.aria-label]="t('product.less')"
                   >
-                    {{ option.name }}
-                    @if (!option.is_available) {
-                      <span class="visually-hidden">({{ t('card.soldOut') }})</span>
-                    }
+                    <app-icon name="minus" [size]="18" />
                   </button>
-                }
+                  <output aria-live="polite">{{ quantity() }}</output>
+                  <button
+                    type="button"
+                    (click)="changeQuantity(1)"
+                    [disabled]="quantity() === maxQuantity"
+                    [attr.aria-label]="t('product.more')"
+                  >
+                    <app-icon name="plus" [size]="18" />
+                  </button>
+                </div>
               </div>
-            </div>
-          }
-          <!-- Solo los productos llevan cantidad; un servicio se solicita sin más. -->
-          @if (p.kind === 'product') {
-            <div class="quantity">
-              <div class="quantity__text">
-                <span class="label">{{ t('product.quantity') }}</span>
-                @if (p.price !== null && quantity() > 1) {
-                  <span class="quantity__total figure">{{
-                    t('product.total', { total: total() })
-                  }}</span>
-                }
-              </div>
-              <div class="quantity__stepper">
-                <button
-                  type="button"
-                  (click)="changeQuantity(-1)"
-                  [disabled]="quantity() === 1"
-                  [attr.aria-label]="t('product.less')"
-                >
-                  <app-icon name="minus" [size]="18" />
-                </button>
-                <output aria-live="polite">{{
-                  quantity() < 10 ? '0' + quantity() : quantity()
-                }}</output>
-                <button
-                  type="button"
-                  (click)="changeQuantity(1)"
-                  [disabled]="quantity() === maxQuantity"
-                  [attr.aria-label]="t('product.more')"
-                >
-                  <app-icon name="plus" [size]="18" />
-                </button>
-              </div>
-            </div>
-          }
+            }
 
-          <!-- Se arma un pedido con varias cosas; o se pide solo esta, directo por WhatsApp. -->
-          @if (p.kind === 'service' && inCart()) {
-            <button
-              type="button"
-              class="btn btn--brand btn--block"
-              (click)="cart.sheetOpen.set(true)"
-            >
-              <app-icon name="check" [size]="20" /> {{ t('product.inOrder') }}
-            </button>
-          } @else {
-            <button type="button" class="btn btn--brand btn--block" (click)="addToCart()">
-              <app-icon [name]="justAdded() ? 'check' : 'bag'" [size]="20" />
-              {{ t(justAdded() ? 'product.added' : 'product.add') }}
-            </button>
-          }
-          @if (p.kind === 'product' && inCartTotal()) {
-            <p class="order__note">
-              {{ t('product.alreadyHave', { count: inCartTotal() }) }}
-              <button type="button" (click)="cart.sheetOpen.set(true)">
-                {{ t('product.viewOrder') }}
+            <!-- Se arma un pedido con varias cosas; o se pide solo esta, directo por WhatsApp. -->
+            @if (p.kind === 'service' && inCart()) {
+              <button
+                type="button"
+                class="btn btn--brand btn--block"
+                (click)="cart.sheetOpen.set(true)"
+              >
+                <app-icon name="check" [size]="20" /> {{ t('product.inOrder') }}
               </button>
-            </p>
-          }
-          <a
-            class="btn btn--ghost btn--block"
-            [href]="url"
-            target="_blank"
-            rel="noopener"
-            (click)="whatsappClick($event)"
-          >
-            <app-icon name="whatsapp" [size]="20" />
-            {{ t(p.kind === 'service' ? 'product.requestOnly' : 'product.orderOnly') }}
-          </a>
-          <ng-container *ngTemplateOutlet="delivery" />
-        </section>
-      } @else if (!orderable() && askUrl(); as url) {
-        <section class="tile order" [attr.aria-label]="t('product.order')">
-          <span class="label">{{ t('product.soldOut') }}</span>
-          <a
-            class="btn btn--ghost btn--block"
-            [href]="url"
-            target="_blank"
-            rel="noopener"
-            (click)="whatsappClick($event)"
-          >
-            <app-icon name="whatsapp" [size]="20" /> {{ t('product.askWhen') }}
-          </a>
-          <ng-container *ngTemplateOutlet="delivery" />
-        </section>
-      }
-
-      @if (p.description) {
-        <section class="tile about">
-          <h2 class="label">{{ t('itemForm.description') }}</h2>
-          <p class="description">{{ p.description }}</p>
-        </section>
-      }
-
-      <a class="tile seller" [routerLink]="['/', b.slug]">
-        @if (logoUrl(); as logo) {
-          <img class="seller__logo" [src]="logo" alt="" />
-        } @else {
-          <span class="seller__logo seller__logo--initial">{{ b.name.charAt(0) }}</span>
+            } @else {
+              <button type="button" class="btn btn--brand btn--block" (click)="addToCart()">
+                <app-icon [name]="justAdded() ? 'check' : 'bag'" [size]="20" />
+                {{ t(justAdded() ? 'product.added' : 'product.add') }}
+              </button>
+            }
+            @if (p.kind === 'product' && inCartTotal()) {
+              <p class="order__note">
+                {{ t('product.alreadyHave', { count: inCartTotal() }) }}
+                <button type="button" (click)="cart.sheetOpen.set(true)">
+                  {{ t('product.viewOrder') }}
+                </button>
+              </p>
+            }
+            <a
+              class="btn btn--ghost btn--block"
+              [href]="url"
+              target="_blank"
+              rel="noopener"
+              (click)="whatsappClick($event)"
+            >
+              <app-icon name="whatsapp" [size]="20" />
+              {{ t(p.kind === 'service' ? 'product.requestOnly' : 'product.orderOnly') }}
+            </a>
+            <ng-container *ngTemplateOutlet="delivery" />
+          </section>
+        } @else if (!orderable() && askUrl(); as url) {
+          <section class="order" [attr.aria-label]="t('product.order')">
+            <span class="label">{{ t('product.soldOut') }}</span>
+            <a
+              class="btn btn--ghost btn--block"
+              [href]="url"
+              target="_blank"
+              rel="noopener"
+              (click)="whatsappClick($event)"
+            >
+              <app-icon name="whatsapp" [size]="20" /> {{ t('product.askWhen') }}
+            </a>
+            <ng-container *ngTemplateOutlet="delivery" />
+          </section>
         }
-        <span class="seller__text">
-          <strong>{{ b.name }}</strong>
-          <small>{{ t('product.fullCatalog') }}</small>
-        </span>
-        <app-icon name="arrowUpRight" [size]="20" />
-      </a>
+
+        @if (p.description) {
+          <section class="about">
+            <h2 class="label">{{ t('itemForm.description') }}</h2>
+            <p class="description">{{ p.description }}</p>
+          </section>
+        }
+
+        <a class="seller" [routerLink]="['/', b.slug]">
+          @if (logoUrl(); as logo) {
+            <img class="seller__logo" [src]="logo" alt="" />
+          } @else {
+            <span class="seller__logo seller__logo--initial">{{ b.name.charAt(0) }}</span>
+          }
+          <span class="seller__text">
+            <strong>{{ b.name }}</strong>
+            <small>{{ t('product.fullCatalog') }}</small>
+          </span>
+          <app-icon name="arrowUpRight" [size]="18" />
+        </a>
+      </div>
     </div>
 
     @if (related().length) {
       <section class="shell related">
-        <header class="related__head">
-          <h2 class="display fit" [style.--chars]="relatedTitle().length">{{ relatedTitle() }}</h2>
+        <header class="section-title">
+          <h2>{{ relatedTitle() }}</h2>
           <span class="label">{{ t('product.more_count', { count: related().length }) }}</span>
         </header>
         <div class="products">

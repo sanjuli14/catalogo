@@ -14,6 +14,7 @@ import { CatalogApi } from '../../core/catalog-api';
 import { errorMessage, intlLocale } from '../../core/format';
 import { BusinessStatus } from '../../core/models';
 import { SLUG_PATTERN, toSlug } from '../../core/slug';
+import { Icon } from '../../shared/icon';
 import { PanelHeader } from '../../shared/panel-header';
 
 type Filter = BusinessStatus | 'all';
@@ -23,7 +24,7 @@ const FILTERS: Filter[] = ['pending', 'active', 'suspended', 'all'];
 
 @Component({
   selector: 'app-superadmin',
-  imports: [PanelHeader, RouterLink, ReactiveFormsModule, FormsModule, TranslocoDirective],
+  imports: [PanelHeader, Icon, RouterLink, ReactiveFormsModule, FormsModule, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       <app-panel-header [title]="t('superadmin.title')" />
@@ -75,34 +76,30 @@ const FILTERS: Filter[] = ['pending', 'active', 'suspended', 'all'];
           <p class="alert">{{ error }}</p>
         }
 
-        <!-- Tablero de cifras: cada tile también filtra la lista por ese estado. -->
-        <div class="stats" role="group" [attr.aria-label]="t('superadmin.filterLabel')">
-          @for (option of filters; track option) {
-            <button
-              type="button"
-              class="stat filter"
-              [class.stat--accent]="option === 'pending'"
-              [class.stat--wide]="option === 'pending'"
-              [class.is-active]="filter() === option"
-              [attr.aria-pressed]="filter() === option"
-              (click)="filter.set(option)"
-            >
-              <span class="kicker">{{ t('superadmin.filters.' + option) }}</span>
-              <span class="stat__value">{{ counts()[option] }}</span>
-            </button>
-          }
-        </div>
-
         <div class="toolbar">
-          <input
-            class="input toolbar__search"
-            type="search"
-            [placeholder]="t('superadmin.searchPlaceholder')"
-            [attr.aria-label]="t('superadmin.searchLabel')"
-            [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
-          />
-          <span class="kicker">{{ t('superadmin.inList', { count: visible().length }) }}</span>
+          <div class="segmented" role="group" [attr.aria-label]="t('superadmin.filterLabel')">
+            @for (option of filters; track option) {
+              <button
+                type="button"
+                [attr.aria-pressed]="filter() === option"
+                (click)="filter.set(option)"
+              >
+                {{ t('superadmin.filters.' + option) }}
+                <span class="segmented__count">{{ counts()[option] }}</span>
+              </button>
+            }
+          </div>
+          <div class="toolbar__search">
+            <app-icon name="search" [size]="16" />
+            <input
+              class="input"
+              type="search"
+              [placeholder]="t('superadmin.searchPlaceholder')"
+              [attr.aria-label]="t('superadmin.searchLabel')"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+            />
+          </div>
         </div>
 
         @if (loading()) {
@@ -245,80 +242,6 @@ const FILTERS: Filter[] = ['pending', 'active', 'suspended', 'all'];
     </ng-container>
   `,
   styles: `
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 16px;
-      align-items: center;
-      justify-content: space-between;
-      margin: 12px 0 4px;
-    }
-
-    .toolbar__search {
-      flex: 1 1 240px;
-      max-width: 420px;
-    }
-
-    /* Los tiles de cifras son los filtros: el activo lleva un anillo de tinta.
-       En el celular van de a dos ("Suspendidos" no cabe en un tercio). */
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .filter:last-child:nth-child(even) {
-      grid-column: 1 / -1;
-    }
-
-    @media (min-width: 640px) {
-      .stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .filter:last-child:nth-child(even) {
-        grid-column: auto;
-      }
-    }
-
-    .filter.stat--wide {
-      grid-column: 1 / -1;
-    }
-
-    .filter .stat__value {
-      font-size: clamp(36px, 9vw, 68px);
-    }
-
-    .filter.is-active {
-      border-color: var(--color-text);
-      box-shadow: inset 0 0 0 1px var(--color-text);
-    }
-
-    .filter.stat--accent.is-active {
-      box-shadow:
-        0 0 0 3px var(--color-bg),
-        0 0 0 5px var(--color-text);
-    }
-
-    .filter.is-active::after {
-      content: '';
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    @media (min-width: 900px) {
-      .stats {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-      }
-
-      .filter.stat--wide {
-        grid-column: span 2;
-      }
-    }
-
     .business-row {
       align-items: flex-start;
     }
@@ -367,6 +290,11 @@ const FILTERS: Filter[] = ['pending', 'active', 'suspended', 'all'];
 
     .owner-form {
       margin-top: 10px;
+    }
+
+    .status--active {
+      background: var(--color-success-bg);
+      color: var(--color-success-text);
     }
 
     .status--pending {

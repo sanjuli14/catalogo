@@ -22,7 +22,7 @@ import { Icon } from '../../shared/icon';
     >
       <form class="sheet__body" [formGroup]="form" (ngSubmit)="save()" *transloco="let t">
         <header class="sheet__head">
-          <span class="sheet__icon"><app-icon name="pin" [size]="22" /></span>
+          <h2 id="customer-sheet-title" class="sheet__title">{{ t('customer.title') }}</h2>
           <button
             type="button"
             class="sheet__close"
@@ -32,8 +32,6 @@ import { Icon } from '../../shared/icon';
             <app-icon name="close" [size]="18" />
           </button>
         </header>
-
-        <h2 id="customer-sheet-title" class="sheet__title">{{ t('customer.title') }}</h2>
         <p class="sheet__text">{{ t('customer.text', { name: businessName() }) }}</p>
         @if (customer.forOrder()) {
           <p class="sheet__hint">{{ t('customer.hint') }}</p>
@@ -77,11 +75,11 @@ import { Icon } from '../../shared/icon';
     .sheet__hint {
       margin: -4px 0 4px;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       background: var(--brand-soft);
       color: var(--ink);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 550;
       line-height: 1.4;
     }
 
@@ -89,7 +87,7 @@ import { Icon } from '../../shared/icon';
       display: grid;
       gap: 6px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 550;
     }
 
     .field small {
@@ -101,8 +99,8 @@ import { Icon } from '../../shared/icon';
       font: inherit;
       width: 100%;
       padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border: 1px solid var(--control);
+      border-radius: var(--radius-sm);
       background: #ffffff;
       color: var(--ink);
       font-size: 16px;

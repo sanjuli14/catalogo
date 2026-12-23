@@ -1,67 +1,69 @@
-/* Página de un producto: foto grande y tiles de información. Base en catalog-theme.css. */
+/* Página de un producto: foto grande y una columna de información. Base en catalog-theme.css. */
 
 .layout {
   display: grid;
-  gap: var(--gap);
-  padding-top: 12px;
+  gap: 20px;
+  padding-top: 16px;
 }
 
-.layout > * {
-  animation: fade-up 0.5s var(--ease) backwards;
+/* Una columna con bloques separados por líneas, sin cajas. */
+.details {
+  display: grid;
+  align-content: start;
+  min-width: 0;
 }
 
-.layout > :nth-child(2) {
-  animation-delay: 0.05s;
+.details > * {
+  padding: 20px 0;
 }
 
-.layout > :nth-child(n + 3) {
-  animation-delay: 0.1s;
+.details > :first-child {
+  padding-top: 0;
 }
 
-/* ---------- Tile de la foto ---------- */
+.details > * + * {
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Foto ---------- */
 .stage {
-  aspect-ratio: 1 / 1.04;
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
   max-height: 72dvh;
-  padding: 0;
   overflow: hidden;
+  border-radius: var(--radius);
   background: var(--panel);
 }
 
 .stage__bar {
   position: absolute;
-  inset: 0 0 auto;
+  inset: auto 0 0;
   z-index: 2;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 12px;
 }
 
 .dots {
   display: flex;
-  gap: 6px;
-  padding: 8px 10px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.85);
-  backdrop-filter: blur(8px);
+  background: rgb(255 255 255 / 0.92);
 }
 
+/* El punto es chico, pero el área para tocar es de 24 px. */
 .dots button {
-  width: 8px;
-  height: 8px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
-  border-radius: 4px;
-  background: color-mix(in oklab, var(--ink) 28%, transparent);
+  border-radius: 12px;
+  background: radial-gradient(circle, #8d8e9b 3.5px, transparent 4px);
   cursor: pointer;
-  transition:
-    width 0.25s var(--ease),
-    background-color 0.25s;
 }
 
 .dots button.is-active {
-  width: 22px;
-  background: var(--ink);
+  background: radial-gradient(circle, var(--ink) 4.5px, transparent 5px);
 }
 
 .gallery {
@@ -89,9 +91,8 @@
   place-items: center;
   height: 100%;
   color: color-mix(in oklab, var(--ink) 20%, var(--panel));
-  font-size: clamp(120px, 40vw, 260px);
-  font-weight: 800;
-  letter-spacing: -0.06em;
+  font-size: clamp(80px, 24vw, 160px);
+  font-weight: 500;
 }
 
 /* Miniaturas: solo en computadora (en el celular se desliza con el dedo). */
@@ -102,9 +103,7 @@
 /* ---------- Nombre y precio ---------- */
 .info {
   display: grid;
-  align-content: space-between;
-  gap: 22px;
-  container-type: inline-size;
+  gap: 10px;
 }
 
 .crumbs {
@@ -112,39 +111,44 @@
   gap: 8px;
   align-items: center;
   overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
   white-space: nowrap;
 }
 
 .crumbs a {
   overflow: hidden;
-  color: var(--ink);
+  color: inherit;
+  line-height: 24px;
   text-decoration: none;
   text-overflow: ellipsis;
 }
 
 .crumbs a:hover {
+  color: var(--ink);
   text-decoration: underline;
 }
 
 .name {
-  --fit-min: 24px;
-  --fit-max: 64px;
-  overflow-wrap: break-word;
+  margin: 0;
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .info__foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  gap: 10px;
 }
 
 .price {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(30px, 9vw, 52px);
-  line-height: 0.95;
+  font-size: 24px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
@@ -152,26 +156,24 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  margin: 0 0 6px;
+  margin: 0 0 2px;
   color: var(--muted);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
 }
 
 .price-off {
-  padding: 3px 8px;
-  border-radius: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
   background: var(--brand);
   color: var(--on-brand);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .price.is-ask {
   color: var(--muted);
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .meta {
@@ -180,15 +182,14 @@
   gap: 6px 14px;
   align-items: center;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
 }
 
 .status {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  font-weight: 700;
+  font-weight: 550;
 }
 
 .status::before {
@@ -230,12 +231,12 @@
   min-width: 48px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
   background: #ffffff;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 550;
   cursor: pointer;
   transition:
     border-color 0.15s,
@@ -253,6 +254,7 @@
 }
 
 .variant:disabled {
+  border-color: var(--border);
   color: var(--muted);
   text-decoration: line-through;
   cursor: not-allowed;
@@ -268,40 +270,38 @@
 
 .quantity__text {
   display: grid;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
 .quantity__total {
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 
 .quantity__stepper {
   display: flex;
-  gap: 6px;
   align-items: center;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
 }
 
 .quantity__stepper button {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 42px;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: #ffffff;
+  border: none;
+  border-radius: 7px;
+  background: none;
   color: var(--ink);
   cursor: pointer;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s;
 }
 
 .quantity__stepper button:hover:not(:disabled) {
-  border-color: var(--ink);
+  background: var(--panel);
 }
 
 .quantity__stepper button:disabled {
@@ -310,11 +310,10 @@
 }
 
 .quantity output {
-  min-width: 52px;
+  min-width: 36px;
   color: var(--ink);
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-size: 16px;
+  font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -336,7 +335,7 @@
   border: none;
   background: none;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -344,7 +343,7 @@
 /* ---------- Descripción ---------- */
 .about {
   display: grid;
-  gap: 12px;
+  gap: 6px;
 }
 
 .description {
@@ -360,21 +359,20 @@
   display: flex;
   gap: 14px;
   align-items: center;
-  padding: 14px 18px 14px 14px;
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.2s;
 }
 
-.seller:hover {
-  border-color: var(--ink);
+.seller:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .seller__logo {
   flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
   background: #ffffff;
   object-fit: contain;
 }
@@ -382,10 +380,10 @@
 .seller__logo--initial {
   display: grid;
   place-items: center;
-  background: var(--ink);
-  color: #ffffff;
-  font-size: 22px;
-  font-weight: 800;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 19px;
+  font-weight: 600;
 }
 
 .seller__text {
@@ -396,9 +394,8 @@
 
 .seller__text strong {
   overflow: hidden;
-  font-size: 16px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -410,41 +407,11 @@
 
 /* ---------- Sugerencias ---------- */
 .related {
-  padding-top: 64px;
+  padding-top: 32px;
   padding-bottom: 48px;
-  container-type: inline-size;
-}
-
-.related__head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-
-.related__head h2 {
-  --fit-min: 28px;
-  --fit-max: 64px;
-  --fit-k: 190cqi;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-.related__head .label {
-  padding-bottom: 6px;
 }
 
 /* ---------- Esqueleto de carga ---------- */
-.skeleton__tile {
-  border-radius: var(--radius-tile);
-}
-
-.skeleton .order {
-  height: 150px;
-}
-
 .skeleton__line {
   height: 16px;
   border-radius: 8px;
@@ -456,51 +423,51 @@
 
 .skeleton__line--title {
   width: 80%;
-  height: 48px;
+  height: 32px;
 }
 
-/* ---------- Computadora: foto a la izquierda, tiles a la derecha ---------- */
+/* ---------- Computadora: foto a la izquierda, información a la derecha ---------- */
 @media (min-width: 900px) {
   .layout {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: stretch;
-    padding-top: 24px;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: start;
+    padding-top: 28px;
   }
 
+  /* La foto acompaña al bajar por la información. */
   .stage {
-    grid-row: 1 / span 4;
-    aspect-ratio: auto;
-    min-height: 640px;
-    max-height: none;
+    position: sticky;
+    top: calc(var(--appbar-height) + 28px);
+    max-height: calc(100dvh - var(--appbar-height) - 56px);
+    width: 100%;
   }
 
   .stage__bar {
-    padding: 20px;
+    display: none;
   }
 
   .thumbs {
     position: absolute;
-    bottom: 20px;
-    left: 20px;
+    bottom: 16px;
+    left: 16px;
     z-index: 2;
     display: flex;
     gap: 8px;
   }
 
   .thumbs button {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     padding: 0;
     overflow: hidden;
-    border: 3px solid rgb(255 255 255 / 0.7);
-    border-radius: 18px;
+    border: 2px solid #ffffff;
+    border-radius: var(--radius-sm);
     background: var(--panel);
     cursor: pointer;
-    transition: border-color 0.2s;
   }
 
   .thumbs button.is-active {
-    border-color: #ffffff;
     box-shadow: 0 0 0 2px var(--ink);
   }
 
@@ -511,11 +478,7 @@
     object-fit: cover;
   }
 
-  .info {
-    padding: 30px 32px 32px;
-  }
-
   .related {
-    padding-top: 96px;
+    padding-top: 56px;
   }
 }
